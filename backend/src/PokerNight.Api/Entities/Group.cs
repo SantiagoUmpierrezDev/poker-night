@@ -5,20 +5,20 @@ namespace PokerNight.Api.Entities;
 
 public class Group
 {
-    public Guid Id {get; set;}
+    public Guid Id { get; set; }
 
     [MaxLength(50)]
-    public string Name {get; set;} = string.Empty;
+    public string Name { get; set; } = string.Empty;
 
     [Precision(12, 2)]
-    public decimal DefaultBuyIn {get; set;}
+    public decimal DefaultBuyIn { get; set; }
 
-    public int? DefaultMaxRefills {get; set;}
+    public int? DefaultMaxRefills { get; set; }
 
     [MaxLength(3)]
-    public string DefaultCurrency {get; set;} = "UYU"; 
+    public string DefaultCurrency { get; set; } = "UYU";
 
-    public DateTimeOffset CreatedAt {get; set;}
+    public DateTimeOffset CreatedAt { get; set; }
 
     public List<Player> Players { get; set; } = [];
 

@@ -12,25 +12,25 @@ public class PokerNightDbContext(DbContextOptions<PokerNightDbContext> options)
     public DbSet<Session> Sessions => Set<Session>();
     public DbSet<SessionPlayer> SessionPlayers => Set<SessionPlayer>();
     public DbSet<Transfer> Transfers => Set<Transfer>();
-    
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        
+
         modelBuilder.Entity<Transfer>(entity =>
         {
-                entity.HasOne(transfer => transfer.FromSessionPlayer)
-                .WithMany()
-                .HasForeignKey(transfer => transfer.FromSessionPlayerId)
-                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(transfer => transfer.FromSessionPlayer)
+            .WithMany()
+            .HasForeignKey(transfer => transfer.FromSessionPlayerId)
+            .OnDelete(DeleteBehavior.Restrict);
 
-                entity.HasOne(transfer => transfer.ToSessionPlayer)
-                .WithMany()
-                .HasForeignKey(transfer => transfer.ToSessionPlayerId)
-                .OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne(transfer => transfer.ToSessionPlayer)
+            .WithMany()
+            .HasForeignKey(transfer => transfer.ToSessionPlayerId)
+            .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<SessionPlayer>()
-            .HasIndex(sessionPlayer => new {sessionPlayer.SessionId, sessionPlayer.PlayerId})
+            .HasIndex(sessionPlayer => new { sessionPlayer.SessionId, sessionPlayer.PlayerId })
             .IsUnique();
 
         modelBuilder.HasPostgresExtension("citext").Entity<Player>()
@@ -38,7 +38,7 @@ public class PokerNightDbContext(DbContextOptions<PokerNightDbContext> options)
             .HasColumnType("citext");
 
         modelBuilder.Entity<Player>()
-            .HasIndex(player => new {player.DisplayName, player.GroupId})
+            .HasIndex(player => new { player.DisplayName, player.GroupId })
             .IsUnique();
 
         modelBuilder.Entity<Session>()

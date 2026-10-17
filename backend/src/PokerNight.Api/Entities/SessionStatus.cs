@@ -2,7 +2,7 @@ namespace PokerNight.Api.Entities;
 
 public enum SessionStatus
 {
-    Open, 
+    Open,
     Settled,
     Closed
 }

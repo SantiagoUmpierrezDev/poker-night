@@ -1,0 +1,1 @@
+public record PlayerBalance(Guid SessionPlayerId, decimal Net);
