@@ -11,7 +11,7 @@ public static class SettlementCalculator
     public static IReadOnlyList<TransferResult> Calculate(IReadOnlyList<PlayerBalance> players)
     {
         ArgumentNullException.ThrowIfNull(players);
-        
+
         decimal overallBalance = players.Sum(b => b.Net);
 
         if (overallBalance != 0)

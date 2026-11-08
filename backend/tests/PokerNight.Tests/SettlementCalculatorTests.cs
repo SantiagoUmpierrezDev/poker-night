@@ -3,7 +3,7 @@ namespace PokerNight.Tests;
 
 public class SettlementCalculatorTests
 {
-    
+
     [Fact]
     public void Calculate_AllNetsZero_ReturnsNoTransfers()
     {
@@ -26,27 +26,27 @@ public class SettlementCalculatorTests
         // Assert
         Assert.Empty(transfers);
         AssertEveryoneSettled(balances, transfers);
-    }       
+    }
 
     [Fact]
     public void Calculate_EmptyList_ReturnsNoTransfers()
-    {   
+    {
         //Arrange 
         var balances = new List<PlayerBalance>();
 
         // Act
         var transfers = SettlementCalculator.Calculate(balances);
-        
+
         // Assert
         Assert.Empty(transfers);
-    }    
+    }
 
     [Fact]
     public void Calculate_Null_ThrowsArgumentNullException()
     {
         // Act & Assert
         Assert.Throws<ArgumentNullException>(() => SettlementCalculator.Calculate(null!));
-    }      
+    }
 
     [Fact]
     public void Calculate_NetsDoNotSumUpToZero_ThrowsArgumentException()
@@ -62,7 +62,7 @@ public class SettlementCalculatorTests
 
         // Act & Assert
         Assert.Throws<ArgumentException>(() => SettlementCalculator.Calculate(balances));
-    }  
+    }
 
     [Fact]
     public void Calculate_OneWinnerMultipleLosers_ReturnsThreeTransfersToTheSamePerson()
@@ -89,7 +89,7 @@ public class SettlementCalculatorTests
         Assert.Contains(new TransferResult(loser2, winner, 100m), transfers);
         Assert.Contains(new TransferResult(loser3, winner, 150m), transfers);
         AssertEveryoneSettled(balances, transfers);
-    }  
+    }
 
     [Fact]
     public void Calculate_MultipleWinnersMultipleLosers_SettlesEveryoneInAtMostNMinusOneTransfers()
@@ -116,7 +116,7 @@ public class SettlementCalculatorTests
         Assert.InRange(transfers.Count, 1, balances.Count - 1);
         Assert.All(transfers, t => Assert.True(t.Amount > 0));
         AssertEveryoneSettled(balances, transfers);
-    }  
+    }
 
     [Fact]
     public void Calculate_PlayersSettleSimultaneouslyMidway_SkipsZeroTransfers()
@@ -143,7 +143,7 @@ public class SettlementCalculatorTests
         Assert.Equal(2, transfers.Count);
         Assert.All(transfers, t => Assert.True(t.Amount > 0));
         AssertEveryoneSettled(balances, transfers);
-    }  
+    }
 
     [Fact]
     public void Calculate_AmountsWithCents_SettlesExactlyToTheCent()
@@ -168,7 +168,7 @@ public class SettlementCalculatorTests
         Assert.InRange(transfers.Count, 1, balances.Count - 1);
         Assert.All(transfers, t => Assert.True(t.Amount > 0));
         AssertEveryoneSettled(balances, transfers);
-    }  
+    }
 
     private static void AssertEveryoneSettled(
         IReadOnlyList<PlayerBalance> balances,
@@ -180,8 +180,8 @@ public class SettlementCalculatorTests
         // Apply each transfer
         foreach (var t in transfers)
         {
-            remaining[t.FromSessionPlayerId] += t.Amount;  
-            remaining[t.ToSessionPlayerId] -= t.Amount;    
+            remaining[t.FromSessionPlayerId] += t.Amount;
+            remaining[t.ToSessionPlayerId] -= t.Amount;
         }
 
         // Everyones net should be 0
