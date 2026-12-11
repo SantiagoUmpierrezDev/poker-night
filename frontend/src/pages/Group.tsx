@@ -1,0 +1,122 @@
+import { useEffect, useState, type SubmitEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Link, useNavigate, useParams } from 'react-router'
+import { ApiError, errorMessage } from '../api/client'
+import { useCreatePlayer, useGroup, useGroupSessions, usePlayers } from '../api/queries'
+import { BackLink } from '../components/BackLink'
+import { Header } from '../components/Header'
+import { formatMoney } from '../lib/money'
+import { addMyGroup, removeMyGroup } from '../lib/myGroups'
+
+export function Group() {
+  const { groupId = '' } = useParams()
+  const { t, i18n } = useTranslation()
+  const navigate = useNavigate()
+  const group = useGroup(groupId)
+  const players = usePlayers(groupId)
+  const activePlayers = (players.data ?? []).filter((p) => !p.archived)
+  const sessions = useGroupSessions(groupId)
+  const createPlayer = useCreatePlayer(groupId)
+  const [playerName, setPlayerName] = useState('')
+
+  useEffect(() => {
+    if (group.data) addMyGroup({ id: group.data.id, name: group.data.name })
+  }, [group.data])
+
+  if (group.isPending) return <p className="muted">{t('common.loading')}</p>
+
+  if (group.error) {
+    const notFound = group.error instanceof ApiError && group.error.status === 404
+    return (
+      <>
+        <Header title={t('app.title')} tools />
+        <p role="alert">{notFound ? t('group.notFound') : errorMessage(group.error, t)}</p>
+        {notFound && (
+          <button type="button" className="btn" onClick={() => { removeMyGroup(groupId); void navigate('/') }}>
+            {t('group.removeFromMine')}
+          </button>
+        )}
+        <Link to="/" className="btn">{t('group.backHome')}</Link>
+      </>
+    )
+  }
+
+  const g = group.data
+  const lang = i18n.language
+  const date = new Intl.DateTimeFormat(lang, { dateStyle: 'medium' })
+  const openSession = sessions.data?.find((s) => s.status === 'Open')
+  const refills = g.defaultMaxRefills === null ? t('group.unlimitedRefills') : t('group.refills', { count: g.defaultMaxRefills })
+
+  const addPlayer = (e: SubmitEvent) => {
+    e.preventDefault()
+    if (playerName.trim() === '') return
+    createPlayer.mutate({ displayName: playerName.trim() }, { onSuccess: () => setPlayerName('') })
+  }
+
+  return (
+    <>
+      <Header title={g.name} back={<BackLink to="/" />} tools />
+      <p className="muted">{t('group.defaults', { buyIn: formatMoney(g.defaultBuyIn, g.defaultCurrency, lang), refills })}</p>
+
+      {openSession && (
+        <Link to={`/sessions/${openSession.id}`} className="card accent">
+          <span>
+            <span className="label">{t('group.openGame')}</span>
+            <br />
+            <strong>{openSession.name}</strong>
+          </span>
+          <strong>{t('group.openGameCta')} ›</strong>
+        </Link>
+      )}
+
+      <Link to={`/groups/${g.id}/new`} className="btn cta">{t('group.newGame')}</Link>
+
+      <section className="stack" aria-labelledby="h-players">
+        <h2 id="h-players">{t('group.players')}</h2>
+        {players.data && activePlayers.length === 0 && <p className="muted">{t('group.noPlayers')}</p>}
+        <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+          {activePlayers.map((p) => (
+            <li key={p.id} className="card">{p.displayName}</li>
+          ))}
+        </ul>
+        <form className="row" onSubmit={addPlayer}>
+          <input
+            className="input grow"
+            aria-label={t('group.playerName')}
+            placeholder={t('group.playerName')}
+            value={playerName}
+            maxLength={50}
+            onChange={(e) => { setPlayerName(e.target.value); createPlayer.reset() }}
+          />
+          <button type="submit" className="btn primary" disabled={createPlayer.isPending || playerName.trim() === ''}>
+            {t('group.addPlayer')}
+          </button>
+        </form>
+        {createPlayer.error && <p className="error" role="alert">{errorMessage(createPlayer.error, t, 'player')}</p>}
+      </section>
+
+      <section className="stack" aria-labelledby="h-history">
+        <h2 id="h-history">{t('group.history')}</h2>
+        {sessions.data?.length === 0 && <p className="muted">{t('group.noHistory')}</p>}
+        <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+          {sessions.data?.map((s) => (
+            <li key={s.id}>
+              <Link to={`/sessions/${s.id}`} className="card">
+                <span>
+                  <strong>{s.name}</strong>
+                  <br />
+                  <span className="muted">{date.format(new Date(s.startedAt))}</span>
+                </span>
+                <span style={{ textAlign: 'right' }}>
+                  <span className={`badge ${s.status.toLowerCase()}`}>{t(`status.${s.status}`)}</span>
+                  <br />
+                  <span className="mono">{formatMoney(s.totalInBank, s.currency, lang)}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </>
+  )
+}

@@ -1,0 +1,174 @@
+{
+  "app": {
+    "title": "Poker Night"
+  },
+  "common": {
+    "back": "Back",
+    "loading": "Loading…",
+    "remove": "Remove",
+    "dismiss": "Dismiss",
+    "unlimited": "Unlimited",
+    "comingSoon": "Coming soon",
+    "cancel": "Cancel"
+  },
+  "theme": {
+    "toDark": "Switch to dark theme",
+    "toLight": "Switch to light theme"
+  },
+  "lang": {
+    "label": "Language"
+  },
+  "status": {
+    "Open": "Open",
+    "Settled": "Settled",
+    "Closed": "Closed"
+  },
+  "errors": {
+    "validation": "Some values aren't valid. Check and try again.",
+    "generic": "Something went wrong. Please try again.",
+    "required": "Enter a valid value.",
+    "concurrent": "The game was changed by someone else. We reloaded it, please try again.",
+    "player": {
+      "409": "A player with that name already exists in this group."
+    },
+    "start": {
+      "400": "Check the game details and the players, then try again."
+    },
+    "refill": {
+      "404": "This game no longer exists.",
+      "409": "Could not add the refill: the game changed or is no longer open."
+    },
+    "void": {
+      "404": "That entry no longer exists.",
+      "409": "That entry can't be undone."
+    },
+    "lateJoin": {
+      "409": "That player is already in the game, or the game is no longer open."
+    },
+    "settle": {
+      "409": "Could not settle: some cash-outs are missing, the totals changed, or the game is no longer open. Review and try again."
+    },
+    "paid": {
+      "409": "Could not update the payment: the game changed."
+    },
+    "close": {
+      "409": "Could not close the game: it is not in a settled state."
+    },
+    "reopen": {
+      "409": "Could not reopen: some transfers are already paid or the game changed."
+    }
+  },
+  "home": {
+    "title": "My groups",
+    "empty": "No groups yet. Create your first one below.",
+    "removeGroup": "Remove {{name}} from my groups",
+    "newGroup": "New group",
+    "name": "Group name",
+    "defaultBuyIn": "Default buy-in",
+    "maxRefills": "Max refills",
+    "decrease": "Fewer refills",
+    "increase": "More refills",
+    "currency": "Currency",
+    "create": "Create group",
+    "creating": "Creating…"
+  },
+  "group": {
+    "defaults": "Buy-in {{buyIn}} · {{refills}}",
+    "refills_one": "{{count}} refill",
+    "refills_other": "{{count}} refills",
+    "unlimitedRefills": "unlimited refills",
+    "notFound": "This group doesn't exist anymore.",
+    "removeFromMine": "Remove from my groups",
+    "backHome": "Back to my groups",
+    "players": "Players",
+    "noPlayers": "No players yet.",
+    "playerName": "Player name",
+    "addPlayer": "Add player",
+    "openGame": "Game in progress",
+    "openGameCta": "Open game",
+    "newGame": "New game",
+    "history": "History",
+    "noHistory": "No games yet.",
+    "players_one": "{{count}} player",
+    "players_other": "{{count}} players"
+  },
+  "session": {
+    "title": "Game",
+    "notFound": "This game doesn't exist."
+  },
+  "newGame": {
+    "name": "Game name",
+    "defaultName": "Game {{date}}",
+    "buyIn": "Buy-in",
+    "currency": "Currency",
+    "maxRefills": "Max refills",
+    "maxRefillsHint": "Warn when a player hits it",
+    "players": "Players",
+    "atTable_one": "{{count}} at the table",
+    "atTable_other": "{{count}} at the table",
+    "removePlayer": "Remove {{name}}",
+    "addPlayer": "Add player or pick from group",
+    "start_one": "Start game · {{count}} buy-in",
+    "start_other": "Start game · {{count}} buy-ins",
+    "title": "New game"
+  },
+  "picker": {
+    "atTable": "{{name}} is already at the table",
+    "archived": "{{name}} is archived",
+    "add": "Add",
+    "suggestions": "Players in this group"
+  },
+  "live": {
+    "status": "Live · {{elapsed}} · {{buyIn}} buy-in",
+    "share": "Share link",
+    "linkCopied": "Link copied",
+    "copyFailed": "Couldn't copy — share this link manually: {{url}}",
+    "bank": "In the bank",
+    "buyIns_one": "{{count}} buy-in",
+    "buyIns_other": "{{count}} buy-ins",
+    "refills_one": "{{count}} refill",
+    "refills_other": "{{count}} refills",
+    "oneLeft": "1 refill left",
+    "maxReached": "Max reached",
+    "refill": "+ Refill",
+    "addLate": "+ Add late player",
+    "latePlayer": "Add late player or pick from group",
+    "last": "Last: {{name}} refilled · {{ago}}",
+    "undo": "Undo",
+    "endGame": "End game & cash out",
+    "refillsUsed_one": "{{used}} of {{count}} refill used",
+    "refillsUsed_other": "{{used}} of {{count}} refills used"
+  },
+  "cashOut": {
+    "title": "Cash out",
+    "subtitle": "How much is each player leaving with?",
+    "player": "Player",
+    "leavesWith": "Leaves with",
+    "putIn": "put in {{amount}}",
+    "summary": "Summary",
+    "putInTotal": "Put in",
+    "leavingWith": "Leaving with",
+    "difference": "Difference",
+    "missing": "{{amount}} is missing. Double-check the amounts, or settle anyway and the {{amount}} is split evenly ({{share}} each).",
+    "extra": "{{amount}} extra. Double-check the amounts, or settle anyway and the {{amount}} is split evenly ({{share}} each).",
+    "settle": "Settle up",
+    "settleAnyway": "Settle anyway"
+  },
+  "settle": {
+    "title": "Settle up",
+    "subtitleMatch": "{{name}} · {{total}} in play · totals match",
+    "subtitleSplit": "{{name}} · {{total}} in play · {{difference}} split evenly",
+    "results": "Results",
+    "whoPays": "Who pays whom",
+    "share": "Share summary",
+    "summaryCopied": "Summary copied",
+    "copyFailed": "Couldn't copy the summary",
+    "close": "Close game",
+    "reopen": "Reopen",
+    "reopenConfirm": "Reopen the game to edit the cash-outs?",
+    "transfers_one": "{{count}} transfer",
+    "transfers_other": "{{count}} transfers",
+    "paid_one": "{{count}} paid",
+    "paid_other": "{{count}} paid"
+  }
+}

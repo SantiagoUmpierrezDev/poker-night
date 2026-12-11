@@ -1,0 +1,174 @@
+{
+  "app": {
+    "title": "Poker Night"
+  },
+  "common": {
+    "back": "Volver",
+    "loading": "Cargando…",
+    "remove": "Quitar",
+    "dismiss": "Cerrar",
+    "unlimited": "Ilimitadas",
+    "comingSoon": "Próximamente",
+    "cancel": "Cancelar"
+  },
+  "theme": {
+    "toDark": "Cambiar a tema oscuro",
+    "toLight": "Cambiar a tema claro"
+  },
+  "lang": {
+    "label": "Idioma"
+  },
+  "status": {
+    "Open": "Abierta",
+    "Settled": "Saldada",
+    "Closed": "Cerrada"
+  },
+  "errors": {
+    "validation": "Hay valores que no son válidos. Revisá e intentá de nuevo.",
+    "generic": "Algo salió mal. Intentá de nuevo.",
+    "required": "Ingresá un valor válido.",
+    "concurrent": "Alguien más modificó la partida. La recargamos, intentá de nuevo.",
+    "player": {
+      "409": "Ya existe un jugador con ese nombre en el grupo."
+    },
+    "start": {
+      "400": "Revisá los datos de la partida y los jugadores e intentá de nuevo."
+    },
+    "refill": {
+      "404": "Esta partida ya no existe.",
+      "409": "No se pudo agregar la recarga: la partida cambió o ya no está abierta."
+    },
+    "void": {
+      "404": "Esa entrada ya no existe.",
+      "409": "Esa entrada no se puede deshacer."
+    },
+    "lateJoin": {
+      "409": "Ese jugador ya está en la partida, o la partida ya no está abierta."
+    },
+    "settle": {
+      "409": "No se pudo saldar: faltan cobros, cambiaron los totales o la partida ya no está abierta. Revisá e intentá de nuevo."
+    },
+    "paid": {
+      "409": "No se pudo actualizar el pago: la partida cambió."
+    },
+    "close": {
+      "409": "No se pudo cerrar la partida: no está saldada."
+    },
+    "reopen": {
+      "409": "No se pudo reabrir: hay pagos ya hechos o la partida cambió."
+    }
+  },
+  "home": {
+    "title": "Mis grupos",
+    "empty": "Todavía no hay grupos. Creá el primero abajo.",
+    "removeGroup": "Quitar {{name}} de mis grupos",
+    "newGroup": "Nuevo grupo",
+    "name": "Nombre del grupo",
+    "defaultBuyIn": "Entrada por defecto",
+    "maxRefills": "Máx. recargas",
+    "decrease": "Menos recargas",
+    "increase": "Más recargas",
+    "currency": "Moneda",
+    "create": "Crear grupo",
+    "creating": "Creando…"
+  },
+  "group": {
+    "defaults": "Entrada {{buyIn}} · {{refills}}",
+    "refills_one": "{{count}} recarga",
+    "refills_other": "{{count}} recargas",
+    "unlimitedRefills": "recargas ilimitadas",
+    "notFound": "Este grupo ya no existe.",
+    "removeFromMine": "Quitar de mis grupos",
+    "backHome": "Volver a mis grupos",
+    "players": "Jugadores",
+    "noPlayers": "Todavía no hay jugadores.",
+    "playerName": "Nombre del jugador",
+    "addPlayer": "Agregar jugador",
+    "openGame": "Partida en curso",
+    "openGameCta": "Abrir partida",
+    "newGame": "Nueva partida",
+    "history": "Historial",
+    "noHistory": "Todavía no hay partidas.",
+    "players_one": "{{count}} jugador",
+    "players_other": "{{count}} jugadores"
+  },
+  "session": {
+    "title": "Partida",
+    "notFound": "Esta partida no existe."
+  },
+  "newGame": {
+    "name": "Nombre de la partida",
+    "defaultName": "Partida {{date}}",
+    "buyIn": "Entrada",
+    "currency": "Moneda",
+    "maxRefills": "Máx. recargas",
+    "maxRefillsHint": "Avisar cuando un jugador la alcance",
+    "players": "Jugadores",
+    "atTable_one": "{{count}} en la mesa",
+    "atTable_other": "{{count}} en la mesa",
+    "removePlayer": "Quitar a {{name}}",
+    "addPlayer": "Agregar jugador o elegir del grupo",
+    "start_one": "Empezar partida · {{count}} entrada",
+    "start_other": "Empezar partida · {{count}} entradas",
+    "title": "Nueva partida"
+  },
+  "picker": {
+    "atTable": "{{name}} ya está en la mesa",
+    "archived": "{{name}} está archivado",
+    "add": "Agregar",
+    "suggestions": "Jugadores del grupo"
+  },
+  "live": {
+    "status": "En vivo · {{elapsed}} · {{buyIn}} de entrada",
+    "share": "Compartir enlace",
+    "linkCopied": "Enlace copiado",
+    "copyFailed": "No se pudo copiar — compartí este enlace manualmente: {{url}}",
+    "bank": "En la mesa",
+    "buyIns_one": "{{count}} entrada",
+    "buyIns_other": "{{count}} entradas",
+    "refills_one": "{{count}} recarga",
+    "refills_other": "{{count}} recargas",
+    "oneLeft": "Queda 1 recarga",
+    "maxReached": "Máx. alcanzado",
+    "refill": "+ Recarga",
+    "addLate": "+ Agregar jugador tarde",
+    "latePlayer": "Agregar jugador tarde o elegir del grupo",
+    "last": "Último: {{name}} recargó · {{ago}}",
+    "undo": "Deshacer",
+    "endGame": "Terminar y cobrar",
+    "refillsUsed_one": "{{used}} de {{count}} recarga usada",
+    "refillsUsed_other": "{{used}} de {{count}} recargas usadas"
+  },
+  "cashOut": {
+    "title": "Cobrar",
+    "subtitle": "¿Con cuánto se va cada jugador?",
+    "player": "Jugador",
+    "leavesWith": "Se va con",
+    "putIn": "puso {{amount}}",
+    "summary": "Resumen",
+    "putInTotal": "Pusieron",
+    "leavingWith": "Se llevan",
+    "difference": "Diferencia",
+    "missing": "Faltan {{amount}}. Revisá los montos, o saldá igual y los {{amount}} se reparten en partes iguales ({{share}} c/u).",
+    "extra": "Sobran {{amount}}. Revisá los montos, o saldá igual y los {{amount}} se reparten en partes iguales ({{share}} c/u).",
+    "settle": "Saldar cuentas",
+    "settleAnyway": "Saldar igual"
+  },
+  "settle": {
+    "title": "Saldar cuentas",
+    "subtitleMatch": "{{name}} · {{total}} en juego · los totales cierran",
+    "subtitleSplit": "{{name}} · {{total}} en juego · {{difference}} repartidos en partes iguales",
+    "results": "Resultados",
+    "whoPays": "Quién le paga a quién",
+    "share": "Compartir resumen",
+    "summaryCopied": "Resumen copiado",
+    "copyFailed": "No se pudo copiar el resumen",
+    "close": "Cerrar partida",
+    "reopen": "Reabrir",
+    "reopenConfirm": "¿Reabrir la partida para editar los cobros?",
+    "transfers_one": "{{count}} pago",
+    "transfers_other": "{{count}} pagos",
+    "paid_one": "{{count}} hecho",
+    "paid_other": "{{count}} hechos"
+  }
+}
