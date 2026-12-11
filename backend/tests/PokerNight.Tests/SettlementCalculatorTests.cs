@@ -170,6 +170,145 @@ public class SettlementCalculatorTests
         AssertEveryoneSettled(balances, transfers);
     }
 
+    private static List<PlayerBalance> FromCents(params long[] cents) =>
+        cents.Select(c => new PlayerBalance(Guid.NewGuid(), c / 100m)).ToList();
+
+    [Fact]
+    public void Calculate_GreedyCounterexample_UsesThreeTransfers()
+    {
+        var balances = FromCents(700, 500, -500, -400, -300);
+
+        var transfers = SettlementCalculator.Calculate(balances);
+
+        Assert.Equal(3, transfers.Count);
+        AssertEveryoneSettled(balances, transfers);
+    }
+
+    [Fact]
+    public void Calculate_PairsAndTriple_UsesFourTransfers()
+    {
+        var balances = FromCents(1000, -1000, 300, -300, 600, -200, -400);
+
+        var transfers = SettlementCalculator.Calculate(balances);
+
+        Assert.Equal(4, transfers.Count);
+        AssertEveryoneSettled(balances, transfers);
+    }
+
+    [Fact]
+    public void Calculate_SameInputInDifferentOrder_ReturnsIdenticalTransfers()
+    {
+        var balances = FromCents(700, 500, -500, -400, -300, 1000, -1000, 0);
+        var shuffled = balances.OrderBy(_ => Guid.NewGuid()).ToList();
+
+        Assert.Equal(SettlementCalculator.Calculate(balances), SettlementCalculator.Calculate(shuffled));
+    }
+
+    [Fact]
+    public void Calculate_RandomCases_AreMinimalAndNeverWorseThanGreedy()
+    {
+        var rng = new Random(12345);
+        for (int run = 0; run < 500; run++)
+        {
+            int n = rng.Next(2, 10);
+            var cents = new long[n];
+            for (int i = 0; i < n - 1; i++)
+            {
+                cents[i] = rng.Next(-50000, 50001);
+            }
+            cents[n - 1] = -cents.Sum();
+            var balances = FromCents(cents);
+
+            var transfers = SettlementCalculator.Calculate(balances);
+
+            AssertEveryoneSettled(balances, transfers);
+            Assert.All(transfers, t => Assert.True(t.Amount > 0));
+            Assert.True(transfers.Count <= GreedyCount(cents));
+            if (n <= 8)
+            {
+                var nonZero = cents.Where(c => c != 0).ToArray();
+                Assert.Equal(nonZero.Length - MaxGroups(nonZero), transfers.Count);
+            }
+        }
+    }
+
+    // Independent brute force: pick the zero-sum group containing the first player, recurse on the rest.
+    private static int MaxGroups(long[] cents)
+    {
+        var remaining = Enumerable.Range(0, cents.Length).ToList();
+        return Best(remaining);
+
+        int Best(List<int> rest)
+        {
+            if (rest.Count == 0) return 0;
+            int first = rest[0];
+            var others = rest.Skip(1).ToList();
+            int best = 0;
+            for (int bits = 0; bits < (1 << others.Count); bits++)
+            {
+                long s = cents[first];
+                var left = new List<int>();
+                for (int j = 0; j < others.Count; j++)
+                {
+                    if ((bits & (1 << j)) != 0) s += cents[others[j]]; else left.Add(others[j]);
+                }
+                // A group is valid only if it sums to zero; the rest must be partitionable into zero-sum groups.
+                if (s == 0 && (left.Count == 0 || left.Sum(i => cents[i]) == 0))
+                {
+                    best = Math.Max(best, 1 + Best(left));
+                }
+            }
+            return best;
+        }
+    }
+
+    private static int GreedyCount(long[] cents)
+    {
+        var debts = cents.Where(c => c < 0).Select(c => -c).OrderByDescending(c => c).ToList();
+        var credits = cents.Where(c => c > 0).OrderByDescending(c => c).ToList();
+        int d = 0, k = 0, count = 0;
+        while (d < debts.Count && k < credits.Count)
+        {
+            var amount = Math.Min(debts[d], credits[k]);
+            debts[d] -= amount;
+            credits[k] -= amount;
+            count++;
+            if (debts[d] == 0) d++;
+            if (credits[k] == 0) k++;
+        }
+        return count;
+    }
+
+    [Fact]
+    public void Calculate_MoreThanExactLimit_FallsBackToGreedyAndSettles()
+    {
+        var rng = new Random(777);
+        var cents = new long[25];
+        for (int i = 0; i < 24; i++)
+        {
+            cents[i] = rng.Next(-50000, 50001);
+        }
+        cents[24] = -cents.Sum();
+        var balances = FromCents(cents);
+
+        var transfers = SettlementCalculator.Calculate(balances);
+
+        Assert.True(transfers.Count <= 24);
+        AssertEveryoneSettled(balances, transfers);
+    }
+
+    [Fact]
+    public void Calculate_NetWithThreeDecimals_ThrowsArgumentException()
+    {
+        var balances = new List<PlayerBalance>
+        {
+            new(Guid.NewGuid(), 1.005m),
+            new(Guid.NewGuid(), -1.005m)
+        };
+
+        Assert.Throws<ArgumentException>(() => SettlementCalculator.Calculate(balances));
+    }
+
     private static void AssertEveryoneSettled(
         IReadOnlyList<PlayerBalance> balances,
         IReadOnlyList<TransferResult> transfers)

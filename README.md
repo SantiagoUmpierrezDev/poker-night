@@ -86,7 +86,7 @@ A game's lifecycle: `Open` → `Settled` → `Closed`.
 
 ## Design decisions
 
-- **Fewer transfers.** Each player's net is `cash-out − buy-ins + adjustment`, and all nets sum to 0. A greedy two-pointer algorithm pairs the largest debtor with the largest creditor, which guarantees at most `n − 1` transfers. It isn't always optimal; see [Next steps](#next-steps).
+- **Fewest transfers.** Each player's net is `cash-out − buy-ins + adjustment`, and all nets sum to 0. A zero-sum group of k players settles with k − 1 transfers, so the minimum is `n − (most disjoint zero-sum groups)`. A dynamic program over player subsets (bitmasks, O(2ⁿ·n)) finds that maximum, and each group is settled by pairing its largest debtor with its largest creditor. Above 18 players it falls back to that greedy pairing over everyone (still at most `n − 1` transfers). For +7, +5, −5, −4, −3 the greedy alone makes 4 transfers; the optimum is 3.
 - **The difference is split in whole cents.** When settling with a discrepancy, the split is computed in cents (`long`), not `decimal`, so the nets sum to *exactly* 0. The leftover cent never goes to the biggest winner.
 - **Totals are computed, transfers are stored.** Totals are derived from the buy-ins, so they can never drift. Transfers are stored because they get marked as paid.
 - **Nothing is deleted.** Undoing a refill sets `voided_at`, so the history stays. The initial buy-in can't be voided, and voiding twice is a no-op (it survives a double tap on "Undo").
@@ -102,7 +102,7 @@ A game's lifecycle: `Open` → `Settled` → `Closed`.
 
 - [x] Mobile-first React frontend, with dark mode (CSS variables) and i18n (`react-i18next`)
 - [ ] Deployment
-- [ ] Calculator v2: dynamic programming over bitmasks for the true optimum (the most subgroups that sum to 0), using the greedy within each subgroup and as a fallback for many players. A counterexample for the greedy: +7, +5, −5, −4, −3, where the optimum is 3 transfers and the greedy makes 4.
+- [x] Calculator v2: exact minimum number of transfers.
 - [ ] PWA (optional)
 
 ## License
