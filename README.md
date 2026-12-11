@@ -96,6 +96,7 @@ A game's lifecycle: `Open` → `Settled` → `Closed`.
 - **Sortable IDs.** IDs are v7 `Guid`s (`Guid.CreateVersion7()`), which sort by creation time without an extra column.
 - **No accounts; the link is the key.** "My groups" lives in the browser's `localStorage`, and anyone with a game's link can update it, so the host can share it with the table.
 - **The client redraws from the server.** Every mutation response replaces the cached game, the live game polls every 5 s while open, and a 409 refetches and shows a translated message. Errors are translated per action and status instead of showing the backend's English text.
+- **Look: paper and red.** Light theme by default (paper `#F1F0EC`, ink `#141414`), dark theme from the toggle. The chip red `#D7263D` marks the main action, the refills and the debts; winners are green. The pot sits in a dark block with a large light amount. Amounts use Big Shoulders Display and text uses Public Sans (Google Fonts, free). The logo and favicon are a red poker chip with a spade (`Logo.tsx`, `public/favicon.svg`). Refills show as stacked chips, and the newest one drops in unless the device asks for reduced motion.
 - **Money input in both locales.** The cash-out difference is computed in integer cents, and amounts accept `1.500` / `1,500` as thousands and `100,50` / `100.50` as decimals.
 
 ## Next steps

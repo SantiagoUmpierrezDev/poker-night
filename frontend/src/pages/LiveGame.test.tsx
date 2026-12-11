@@ -51,3 +51,23 @@ it('Undo voids the most recent refill', async () => {
   expect(screen.queryByText(/Last:/)).not.toBeInTheDocument()
   expect(fetchMock).toHaveBeenCalledWith('/api/sessions/s1/buy-ins/b-refill/void', expect.objectContaining({ method: 'POST' }))
 })
+
+it('late join posts the picked group player and adds them to the table', async () => {
+  const zoe = player('p3', 'Zoe')
+  const fetchMock = stubApi({
+    'GET /sessions/s1': () => open,
+    'GET /groups/g1': () => ({ id: 'g1', name: 'Friday' }),
+    'GET /groups/g1/players': () => [ana, nico, zoe].map((p) => ({ id: p.playerId, groupId: 'g1', displayName: p.displayName, archived: false })),
+    'POST /sessions/s1/players': () => session([ana, nico, zoe]),
+  })
+  renderLive()
+
+  await userEvent.click(await screen.findByRole('button', { name: '+ Add late player' }))
+  expect(screen.queryByRole('button', { name: '+ Ana' })).not.toBeInTheDocument()
+  await userEvent.click(await screen.findByRole('button', { name: '+ Zoe' }))
+
+  expect(await screen.findByTestId('bank-total')).toHaveTextContent('$400')
+  const [url, init] = fetchMock.mock.calls.find(([, i]) => i?.method === 'POST')!
+  expect(url).toBe('/api/sessions/s1/players')
+  expect(init?.body).toBe(JSON.stringify({ playerId: 'p3' }))
+})

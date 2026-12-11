@@ -4,7 +4,7 @@ import { useCloseSession, useReopenSession, useSession, useSetPaid } from '../ap
 import type { SessionResponse } from '../api/types'
 import { BackLink } from '../components/BackLink'
 import { Header } from '../components/Header'
-import { useToast } from '../components/Toasts'
+import { useToast } from '../components/toastContext'
 import { formatMoney } from '../lib/money'
 import { shareOrCopy } from '../lib/share'
 

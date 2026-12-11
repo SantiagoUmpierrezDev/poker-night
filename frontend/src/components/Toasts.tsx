@@ -1,8 +1,6 @@
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react'
+import { useCallback, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-
-const ToastContext = createContext<(message: string) => void>(() => {})
-export const useToast = () => useContext(ToastContext)
+import { ToastContext } from './toastContext'
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const { t } = useTranslation()

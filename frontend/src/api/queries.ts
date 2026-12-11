@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { useToast } from '../components/Toasts'
+import { useToast } from '../components/toastContext'
 import { api, ApiError, errorMessage, send } from './client'
 import type {
   CreateGroupRequest, CreatePlayerRequest, GroupResponse, PlayerResponse,

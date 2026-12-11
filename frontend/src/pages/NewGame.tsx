@@ -7,7 +7,7 @@ import type { GroupResponse, PlayerResponse } from '../api/types'
 import { BackLink } from '../components/BackLink'
 import { Header } from '../components/Header'
 import { PlayerPicker } from '../components/PlayerPicker'
-import { useToast } from '../components/Toasts'
+import { useToast } from '../components/toastContext'
 import type { Currency } from '../lib/money'
 import { parseMoney } from '../lib/money'
 

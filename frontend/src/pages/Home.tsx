@@ -8,7 +8,7 @@ import { parseMoney } from '../lib/money'
 import { addMyGroup, getMyGroups, removeMyGroup } from '../lib/myGroups'
 import { Header } from '../components/Header'
 import { Logo } from '../components/Logo'
-import { useToast } from '../components/Toasts'
+import { useToast } from '../components/toastContext'
 
 export function Home() {
   const { t } = useTranslation()
