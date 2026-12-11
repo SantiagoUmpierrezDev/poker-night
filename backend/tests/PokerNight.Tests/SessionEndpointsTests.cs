@@ -57,6 +57,27 @@ public class SessionEndpointsTests(ApiFactory factory) : IClassFixture<ApiFactor
     }
 
     [Fact]
+    public async Task GroupSessions_AreListedNewestFirst_WithBankAndPlayerCount()
+    {
+        var (g, a, b, first) = await Setup();
+        var second = await Read<SessionResponse>(await Start(g.Id, new { playerIds = new[] { a.Id, b.Id } }), HttpStatusCode.Created);
+        await Read<SessionResponse>(await _http.PostAsync($"/api/sessions/{first.Id}/players/{a.Id}/refills", null));
+        var withRefills = await Read<SessionResponse>(await _http.PostAsync($"/api/sessions/{first.Id}/players/{b.Id}/refills", null));
+        var refill = withRefills.Players.Single(p => p.PlayerId == b.Id).BuyIns.Single(x => x.Kind == BuyInKind.Refill);
+        await Read<SessionResponse>(await _http.PostAsync($"/api/sessions/{first.Id}/buy-ins/{refill.Id}/void", null));
+
+        var list = await Read<List<SessionSummaryResponse>>(await _http.GetAsync($"/api/groups/{g.Id}/sessions"));
+
+        Assert.Equal([second.Id, first.Id], list.Select(x => x.Id));
+        Assert.Equal((200m, 2), (list[0].TotalInBank, list[0].PlayerCount));
+        Assert.Equal((300m, 2), (list[1].TotalInBank, list[1].PlayerCount));
+    }
+
+    [Fact]
+    public async Task GroupSessions_UnknownGroup_Is404()
+        => Assert.Equal(HttpStatusCode.NotFound, (await _http.GetAsync($"/api/groups/{Guid.NewGuid()}/sessions")).StatusCode);
+
+    [Fact]
     public async Task UnlimitedRefills_OverridesGroupDefault()
     {
         var g = await CreateGroup(maxRefills: 5);

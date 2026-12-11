@@ -53,6 +53,26 @@ public class SessionService(PokerNightDbContext db)
     public async Task<SessionResponse> GetSessionAsync(Guid id)
         => SessionResponse.FromEntity(await LoadSessionAsync(id));
 
+    public async Task<IReadOnlyList<SessionSummaryResponse>> GetGroupSessionsAsync(Guid groupId)
+    {
+        if (!await db.Groups.AnyAsync(g => g.Id == groupId))
+            throw new NotFoundException($"Group {groupId} not found");
+
+        return await db.Sessions
+            .AsNoTracking()
+            .Where(s => s.GroupId == groupId)
+            .OrderByDescending(s => s.StartedAt)
+            .Select(s => new SessionSummaryResponse(
+                s.Id,
+                s.Name,
+                s.Status,
+                s.StartedAt,
+                s.Currency,
+                s.SessionPlayer.SelectMany(sp => sp.BuyIns).Where(b => b.VoidedAt == null).Sum(b => (decimal?)b.Amount) ?? 0m,
+                s.SessionPlayer.Count))
+            .ToListAsync();
+    }
+
     public async Task<SessionResponse> AddPlayerAsync(Guid sessionId, Guid playerId)
     {
         var session = await LoadSessionAsync(sessionId);

@@ -15,6 +15,10 @@ public class SessionsController(SessionService service) : ControllerBase
         return CreatedAtAction(nameof(GetSession), new { id = session.Id }, session);
     }
 
+    [HttpGet("~/api/groups/{groupId:guid}/sessions")]
+    public async Task<ActionResult<IReadOnlyList<SessionSummaryResponse>>> GetGroupSessions(Guid groupId)
+        => Ok(await service.GetGroupSessionsAsync(groupId));
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<SessionResponse>> GetSession(Guid id)
         => Ok(await service.GetSessionAsync(id));
