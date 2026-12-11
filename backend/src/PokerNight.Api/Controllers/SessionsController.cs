@@ -30,4 +30,24 @@ public class SessionsController(SessionService service) : ControllerBase
     [HttpPost("{id:guid}/buy-ins/{buyInId:guid}/void")]
     public async Task<ActionResult<SessionResponse>> VoidBuyIn(Guid id, Guid buyInId)
         => Ok(await service.VoidBuyInAsync(id, buyInId));
+
+    [HttpPut("{id:guid}/cash-outs")]
+    public async Task<ActionResult<SessionResponse>> SetCashOuts(Guid id, SetCashOutsRequest request)
+        => Ok(await service.SetCashOutsAsync(id, request));
+
+    [HttpPost("{id:guid}/settle")]
+    public async Task<ActionResult<SessionResponse>> Settle(Guid id, SettleRequest request)
+        => Ok(await service.SettleAsync(id, request));
+
+    [HttpPut("{id:guid}/transfers/{transferId:guid}/paid")]
+    public async Task<ActionResult<SessionResponse>> SetTransferPaid(Guid id, Guid transferId, SetTransferPaidRequest request)
+        => Ok(await service.SetTransferPaidAsync(id, transferId, request.Paid!.Value));
+
+    [HttpPost("{id:guid}/close")]
+    public async Task<ActionResult<SessionResponse>> Close(Guid id)
+        => Ok(await service.CloseAsync(id));
+
+    [HttpPost("{id:guid}/reopen")]
+    public async Task<ActionResult<SessionResponse>> Reopen(Guid id)
+        => Ok(await service.ReopenAsync(id));
 }

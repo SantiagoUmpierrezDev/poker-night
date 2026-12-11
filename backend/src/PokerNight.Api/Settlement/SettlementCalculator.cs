@@ -16,7 +16,7 @@ public static class SettlementCalculator
 
         if (overallBalance != 0)
         {
-            throw new ArgumentException($"The overall balance of the players does not sum up to 0, off by {overallBalance}. Check the overall earnings again.");
+            throw new ArgumentException($"The overall balance of the players does not sum up to 0, off by {overallBalance.ToString(System.Globalization.CultureInfo.InvariantCulture)}. Check the overall earnings again.");
         }
 
         var creditors = players

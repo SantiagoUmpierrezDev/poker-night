@@ -7,6 +7,9 @@ public record SessionPlayerResponse(
     string DisplayName,
     decimal TotalBuyIn,
     int RefillCount,
+    decimal? CashOutAmount,
+    decimal Adjustment,
+    decimal? Net,
     IReadOnlyList<BuyInResponse> BuyIns)
 {
     public static SessionPlayerResponse FromEntity(SessionPlayer sessionPlayer)
@@ -17,11 +20,15 @@ public record SessionPlayerResponse(
             .OrderBy(b => b.CreatedAt)
             .ToList();
 
+        var total = active.Sum(b => b.Amount);
         return new(
             sessionPlayer.PlayerId,
             sessionPlayer.Player.DisplayName,
-            active.Sum(b => b.Amount),
+            total,
             active.Count(b => b.Kind == BuyInKind.Refill),
+            sessionPlayer.CashOutAmount,
+            sessionPlayer.Adjustment,
+            sessionPlayer.CashOutAmount - total + sessionPlayer.Adjustment,
             active.Select(BuyInResponse.FromEntity).ToList());
     }
 }

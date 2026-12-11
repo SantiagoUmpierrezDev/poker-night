@@ -1,9 +1,11 @@
+using System.Globalization;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using PokerNight.Api.Contracts;
 using PokerNight.Api.Data;
 using PokerNight.Api.Entities;
 using PokerNight.Api.Exceptions;
+using PokerNight.Api.Settlement;
 
 namespace PokerNight.Api.Services;
 
@@ -35,7 +37,8 @@ public class SessionService(PokerNightDbContext db)
             MaxRefills = request.UnlimitedRefills ? null : request.MaxRefills ?? group.DefaultMaxRefills,
             Currency = request.Currency ?? group.DefaultCurrency,
             Status = SessionStatus.Open,
-            StartedAt = now
+            StartedAt = now,
+            UpdatedAt = now
         };
 
         foreach (var player in players)
@@ -64,9 +67,10 @@ public class SessionService(PokerNightDbContext db)
 
         // Explicit Add: a pre-set Guid key on an entity discovered via a navigation would be inferred as existing -> UPDATE.
         db.SessionPlayers.Add(NewSessionPlayer(session.Id, player, session.BuyInAmount));
+        session.UpdatedAt = Clock.UtcNow;
         try
         {
-            await db.SaveChangesAsync();
+            await SaveSessionChangesAsync();
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
@@ -86,7 +90,8 @@ public class SessionService(PokerNightDbContext db)
 
         // MaxRefills is informational only: not enforced.
         db.BuyIns.Add(NewBuyIn(sessionPlayer, session.BuyInAmount, BuyInKind.Refill));
-        await db.SaveChangesAsync();
+        session.UpdatedAt = Clock.UtcNow;
+        await SaveSessionChangesAsync();
 
         return SessionResponse.FromEntity(session);
     }
@@ -105,17 +110,126 @@ public class SessionService(PokerNightDbContext db)
             throw new ConflictException("The initial buy-in can't be voided");
 
         // Idempotent: a double tap on Undo keeps the original voided_at.
-        buyIn.VoidedAt ??= Clock.UtcNow;
-
-        await db.SaveChangesAsync();
+        if (buyIn.VoidedAt is null)
+        {
+            buyIn.VoidedAt = session.UpdatedAt = Clock.UtcNow;
+            await SaveSessionChangesAsync();
+        }
 
         return SessionResponse.FromEntity(await LoadSessionAsync(sessionId));
+    }
+
+    public async Task<SessionResponse> SetCashOutsAsync(Guid sessionId, SetCashOutsRequest request)
+    {
+        var session = await LoadSessionAsync(sessionId);
+        EnsureOpen(session);
+
+        foreach (var entry in request.CashOuts)
+        {
+            var sp = session.SessionPlayer.SingleOrDefault(x => x.PlayerId == entry.PlayerId)
+                ?? throw new NotFoundException($"Player {entry.PlayerId} is not in this session");
+            sp.CashOutAmount = entry.Amount;
+        }
+
+        session.UpdatedAt = Clock.UtcNow;
+        await SaveSessionChangesAsync();
+        return SessionResponse.FromEntity(session);
+    }
+
+    public async Task<SessionResponse> SettleAsync(Guid sessionId, SettleRequest request)
+    {
+        var session = await LoadSessionAsync(sessionId);
+        EnsureOpen(session);
+
+        var missing = session.SessionPlayer.Where(sp => sp.CashOutAmount is null).Select(sp => sp.Player.DisplayName).Order().ToList();
+        if (missing.Count > 0)
+            throw new ConflictException($"Missing cash-outs for: {string.Join(", ", missing)}");
+
+        var rawNets = session.SessionPlayer
+            .Select(sp => new PlayerBalance(sp.Id, sp.CashOutAmount!.Value - sp.BuyIns.Where(b => b.VoidedAt == null).Sum(b => b.Amount)))
+            .ToList();
+
+        var difference = rawNets.Sum(p => p.Net);
+        if (difference != 0 && !request.AcceptDiscrepancy)
+            throw new ConflictException($"Cash-outs differ from buy-ins by {difference.ToString("0.00", CultureInfo.InvariantCulture)}. Recount or settle with acceptDiscrepancy.");
+
+        var adjustments = difference == 0 ? new Dictionary<Guid, decimal>() : DiscrepancySplitter.Split(rawNets);
+        foreach (var sp in session.SessionPlayer)
+            sp.Adjustment = adjustments.GetValueOrDefault(sp.Id);
+
+        var finalNets = rawNets.Select(p => p with { Net = p.Net + adjustments.GetValueOrDefault(p.SessionPlayerId) }).ToList();
+        db.Transfers.AddRange(SettlementCalculator.Calculate(finalNets).Select(t => new Transfer
+        {
+            Id = Guid.CreateVersion7(),
+            SessionId = session.Id,
+            FromSessionPlayerId = t.FromSessionPlayerId,
+            ToSessionPlayerId = t.ToSessionPlayerId,
+            Amount = t.Amount
+        }));
+
+        session.Status = SessionStatus.Settled;
+        session.SettledAt = session.UpdatedAt = Clock.UtcNow;
+        await SaveSessionChangesAsync();
+
+        return SessionResponse.FromEntity(session);
+    }
+
+    public async Task<SessionResponse> SetTransferPaidAsync(Guid sessionId, Guid transferId, bool paid)
+    {
+        var session = await LoadSessionAsync(sessionId);
+        if (session.Status is not (SessionStatus.Settled or SessionStatus.Closed))
+            throw new ConflictException("Session is not settled");
+
+        var transfer = session.Transfers.SingleOrDefault(t => t.Id == transferId)
+            ?? throw new NotFoundException($"Transfer {transferId} not found in this session");
+
+        transfer.PaidAt = paid ? transfer.PaidAt ?? Clock.UtcNow : null;
+        session.UpdatedAt = Clock.UtcNow;
+        await SaveSessionChangesAsync();
+        return SessionResponse.FromEntity(session);
+    }
+
+    public async Task<SessionResponse> CloseAsync(Guid sessionId)
+    {
+        var session = await LoadSessionAsync(sessionId);
+        EnsureSettled(session);
+
+        session.Status = SessionStatus.Closed;
+        session.ClosedAt = session.UpdatedAt = Clock.UtcNow;
+        await SaveSessionChangesAsync();
+        return SessionResponse.FromEntity(session);
+    }
+
+    public async Task<SessionResponse> ReopenAsync(Guid sessionId)
+    {
+        var session = await LoadSessionAsync(sessionId);
+        EnsureSettled(session);
+
+        if (session.Transfers.Any(t => t.PaidAt is not null))
+            throw new ConflictException("Can't reopen: some transfers are already paid");
+
+        db.Transfers.RemoveRange(session.Transfers);
+        foreach (var sp in session.SessionPlayer)
+            sp.Adjustment = 0;
+        session.Status = SessionStatus.Open;
+        session.SettledAt = null;
+        session.UpdatedAt = Clock.UtcNow;
+        await SaveSessionChangesAsync();
+        return SessionResponse.FromEntity(session);
+    }
+
+    // Every session mutation touches the sessions row (UpdatedAt), so the xmin token serializes them: a concurrent change makes this UPDATE affect 0 rows.
+    private async Task SaveSessionChangesAsync()
+    {
+        try { await db.SaveChangesAsync(); }
+        catch (DbUpdateConcurrencyException) { throw new ConflictException("The session was changed by another request. Reload and try again."); }
     }
 
     private async Task<Session> LoadSessionAsync(Guid sessionId)
         => await db.Sessions
             .Include(s => s.SessionPlayer).ThenInclude(sp => sp.Player)
             .Include(s => s.SessionPlayer).ThenInclude(sp => sp.BuyIns.Where(b => b.VoidedAt == null))
+            .Include(s => s.Transfers)
             .AsSplitQuery()
             .SingleOrDefaultAsync(s => s.Id == sessionId)
             ?? throw new NotFoundException($"Session {sessionId} not found");
@@ -124,6 +238,12 @@ public class SessionService(PokerNightDbContext db)
     {
         if (session.Status != SessionStatus.Open)
             throw new ConflictException("Session is not open");
+    }
+
+    private static void EnsureSettled(Session session)
+    {
+        if (session.Status != SessionStatus.Settled)
+            throw new ConflictException("Session is not settled");
     }
 
     private static BuyIn NewBuyIn(SessionPlayer sessionPlayer, decimal amount, BuyInKind kind) => new()

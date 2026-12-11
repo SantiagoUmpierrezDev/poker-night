@@ -24,6 +24,7 @@ public class Session
     public SessionStatus Status { get; set; } = SessionStatus.Open;
 
     public DateTimeOffset StartedAt { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
     public DateTimeOffset? SettledAt { get; set; }
     public DateTimeOffset? ClosedAt { get; set; }
 
@@ -31,4 +32,7 @@ public class Session
 
     public List<Transfer> Transfers { get; set; } = [];
 
+    // Npgsql maps [Timestamp] uint to the xmin system column (concurrency token).
+    [Timestamp]
+    public uint Version { get; set; }
 }

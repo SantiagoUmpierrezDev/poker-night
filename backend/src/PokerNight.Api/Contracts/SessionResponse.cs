@@ -12,7 +12,13 @@ public record SessionResponse(
     SessionStatus Status,
     DateTimeOffset StartedAt,
     decimal TotalInBank,
-    IReadOnlyList<SessionPlayerResponse> Players)
+    IReadOnlyList<SessionPlayerResponse> Players,
+    DateTimeOffset? SettledAt,
+    DateTimeOffset? ClosedAt,
+    decimal? TotalCashOut,
+    decimal? Difference,
+    IReadOnlyList<TransferResponse> Transfers,
+    DateTimeOffset UpdatedAt)
 {
     public static SessionResponse FromEntity(Session session)
     {
@@ -20,6 +26,11 @@ public record SessionResponse(
             .Select(SessionPlayerResponse.FromEntity)
             .OrderBy(p => p.DisplayName)
             .ToList();
+
+        var cashOuts = players.Where(p => p.CashOutAmount is not null).ToList();
+        decimal? totalCashOut = cashOuts.Count == 0 ? null : cashOuts.Sum(p => p.CashOutAmount);
+        var totalInBank = players.Sum(p => p.TotalBuyIn);
+        var byId = session.SessionPlayer.ToDictionary(sp => sp.Id);
 
         return new(
             session.Id,
@@ -30,7 +41,13 @@ public record SessionResponse(
             session.Currency,
             session.Status,
             session.StartedAt,
-            players.Sum(p => p.TotalBuyIn),
-            players);
+            totalInBank,
+            players,
+            session.SettledAt,
+            session.ClosedAt,
+            totalCashOut,
+            cashOuts.Count == players.Count ? totalCashOut - totalInBank : null,
+            session.Transfers.OrderBy(t => t.Id).Select(t => TransferResponse.FromEntity(t, byId)).ToList(),
+            session.UpdatedAt);
     }
 }
