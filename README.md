@@ -61,6 +61,23 @@ npm run lint    # oxlint
 
 The integration tests start their own throwaway Postgres 17 container, so they need Docker running but never touch the development database.
 
+## Deploy
+
+The root `Dockerfile` builds one image: the frontend is compiled into the API's `wwwroot`, so the app and `/api` share one origin. At startup the image applies migrations (`MIGRATE_ON_STARTUP=true`), listens on `PORT` (default 80) and trusts the proxy's `X-Forwarded-*` headers, since HTTPS ends at the host. The database comes from `ConnectionStrings__Default`, or from a `postgres://` URL in `DATABASE_URL_UNPOOLED` / `DATABASE_URL` (what Neon provides).
+
+Free setup on Vercel (Container Runtime, in beta) with Neon:
+
+1. Sign in to [vercel.com](https://vercel.com) with GitHub (Hobby plan) and import this repo. Vercel detects the root `Dockerfile`.
+2. In the project, **Storage → Create → Neon**, free plan, and connect it to the project. This adds the database variables.
+3. Deploy. Every push to `main` redeploys.
+
+To try the image locally:
+
+```bash
+docker build -t poker-night .
+docker run --rm -p 8080:80 -e DATABASE_URL="postgresql://poker:poker_dev@host.docker.internal:5432/pokernight" poker-night
+```
+
 ## API
 
 Every endpoint that changes a game returns the full state (`SessionResponse`), so the client can redraw from a single response. Errors are [ProblemDetails](https://www.rfc-editor.org/rfc/rfc9457): 400 when validation fails, 404 when something doesn't exist, 409 when the operation isn't valid in the current state.
@@ -102,7 +119,7 @@ A game's lifecycle: `Open` → `Settled` → `Closed`.
 ## Next steps
 
 - [x] Mobile-first React frontend, with dark mode (CSS variables) and i18n (`react-i18next`)
-- [ ] Deployment
+- [ ] Deployment (image ready; Vercel + Neon setup in [Deploy](#deploy))
 - [x] Calculator v2: exact minimum number of transfers.
 - [ ] PWA (optional)
 
