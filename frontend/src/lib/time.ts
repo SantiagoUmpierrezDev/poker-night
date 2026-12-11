@@ -11,7 +11,7 @@ export function useNow(intervalMs = 60_000) {
 
 export function formatElapsed(fromIso: string, now: number): string {
   const mins = Math.max(0, Math.floor((now - new Date(fromIso).getTime()) / 60_000))
-  return mins < 60 ? `${mins}m` : `${Math.floor(mins / 60)}h ${mins % 60}m`
+  return mins < 60 ? `${mins} min` : `${Math.floor(mins / 60)} h ${mins % 60} min`
 }
 
 export function formatAgo(fromIso: string, now: number, lang: string): string {

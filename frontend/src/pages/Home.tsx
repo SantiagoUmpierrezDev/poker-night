@@ -7,6 +7,7 @@ import type { Currency } from '../lib/money'
 import { parseMoney } from '../lib/money'
 import { addMyGroup, getMyGroups, removeMyGroup } from '../lib/myGroups'
 import { Header } from '../components/Header'
+import { Logo } from '../components/Logo'
 import { useToast } from '../components/Toasts'
 
 export function Home() {
@@ -41,21 +42,22 @@ export function Home() {
 
   return (
     <>
-      <Header title={t('home.title')} tools />
+      <Header title={<span className="brand"><Logo size={36} /><span>{t('app.title')}</span></span>} tools />
+      <h2>{t('home.title')}</h2>
 
       {groups.length === 0 ? (
         <p className="muted">{t('home.empty')}</p>
       ) : (
-        <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        <ul className="rows">
           {groups.map((g) => (
-            <li key={g.id} className="row">
-              <Link to={`/groups/${g.id}`} className="card grow">
-                <strong>{g.name}</strong>
+            <li key={g.id}>
+              <Link to={`/groups/${g.id}`} className="row-link">
+                <span className="player-name">{g.name}</span>
                 <span aria-hidden="true">›</span>
               </Link>
               <button
                 type="button"
-                className="btn icon"
+                className="btn icon ghost"
                 aria-label={t('home.removeGroup', { name: g.name })}
                 onClick={() => {
                   removeMyGroup(g.id)
@@ -77,13 +79,13 @@ export function Home() {
         </div>
         <div className="field">
           <label className="label" htmlFor="g-buyin">{t('home.defaultBuyIn')}</label>
-          <input id="g-buyin" className="mono" inputMode="decimal" value={buyIn} onChange={(e) => setBuyIn(e.target.value)} />
+          <input id="g-buyin" className="amount" inputMode="decimal" value={buyIn} onChange={(e) => setBuyIn(e.target.value)} />
         </div>
         <div className="field">
           <span className="label" id="g-refills">{t('home.maxRefills')}</span>
           <div className="stepper" role="group" aria-labelledby="g-refills">
             <button type="button" className="btn icon" aria-label={t('home.decrease')} disabled={unlimited || refills <= 0} onClick={() => setRefills(refills - 1)}>−</button>
-            <output className="mono" aria-live="polite">{unlimited ? '∞' : refills}</output>
+            <output className="amount" aria-live="polite">{unlimited ? '∞' : refills}</output>
             <button type="button" className="btn icon" aria-label={t('home.increase')} disabled={unlimited || refills >= 50} onClick={() => setRefills(refills + 1)}>+</button>
             <label className="row" style={{ minHeight: 44, marginLeft: 8 }}>
               <input type="checkbox" checked={unlimited} onChange={(e) => setUnlimited(e.target.checked)} />

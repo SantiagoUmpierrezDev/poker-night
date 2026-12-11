@@ -73,7 +73,7 @@
     "creating": "Creating…"
   },
   "group": {
-    "defaults": "Buy-in {{buyIn}} · {{refills}}",
+    "defaults": "Buy-in {{buyIn}}, {{refills}}",
     "refills_one": "{{count}} refill",
     "refills_other": "{{count}} refills",
     "unlimitedRefills": "unlimited refills",
@@ -108,8 +108,8 @@
     "atTable_other": "{{count}} at the table",
     "removePlayer": "Remove {{name}}",
     "addPlayer": "Add player or pick from group",
-    "start_one": "Start game · {{count}} buy-in",
-    "start_other": "Start game · {{count}} buy-ins",
+    "start_one": "Start game with {{count}} buy-in",
+    "start_other": "Start game with {{count}} buy-ins",
     "title": "New game"
   },
   "picker": {
@@ -119,7 +119,7 @@
     "suggestions": "Players in this group"
   },
   "live": {
-    "status": "Live · {{elapsed}} · {{buyIn}} buy-in",
+    "status": "Live for {{elapsed}}",
     "share": "Share link",
     "linkCopied": "Link copied",
     "copyFailed": "Couldn't copy — share this link manually: {{url}}",
@@ -133,11 +133,12 @@
     "refill": "+ Refill",
     "addLate": "+ Add late player",
     "latePlayer": "Add late player or pick from group",
-    "last": "Last: {{name}} refilled · {{ago}}",
+    "last": "Last: {{name}} refilled, {{ago}}",
     "undo": "Undo",
     "endGame": "End game & cash out",
     "refillsUsed_one": "{{used}} of {{count}} refill used",
-    "refillsUsed_other": "{{used}} of {{count}} refills used"
+    "refillsUsed_other": "{{used}} of {{count}} refills used",
+    "buyInAmount": "Buy-in {{amount}}"
   },
   "cashOut": {
     "title": "Cash out",
@@ -156,8 +157,8 @@
   },
   "settle": {
     "title": "Settle up",
-    "subtitleMatch": "{{name}} · {{total}} in play · totals match",
-    "subtitleSplit": "{{name}} · {{total}} in play · {{difference}} split evenly",
+    "subtitleMatch": "{{name}}: {{total}} in play, totals match",
+    "subtitleSplit": "{{name}}: {{total}} in play, {{difference}} split evenly",
     "results": "Results",
     "whoPays": "Who pays whom",
     "share": "Share summary",

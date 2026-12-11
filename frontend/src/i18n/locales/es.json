@@ -73,7 +73,7 @@
     "creating": "Creando…"
   },
   "group": {
-    "defaults": "Entrada {{buyIn}} · {{refills}}",
+    "defaults": "Entrada {{buyIn}}, {{refills}}",
     "refills_one": "{{count}} recarga",
     "refills_other": "{{count}} recargas",
     "unlimitedRefills": "recargas ilimitadas",
@@ -108,8 +108,8 @@
     "atTable_other": "{{count}} en la mesa",
     "removePlayer": "Quitar a {{name}}",
     "addPlayer": "Agregar jugador o elegir del grupo",
-    "start_one": "Empezar partida · {{count}} entrada",
-    "start_other": "Empezar partida · {{count}} entradas",
+    "start_one": "Empezar partida con {{count}} entrada",
+    "start_other": "Empezar partida con {{count}} entradas",
     "title": "Nueva partida"
   },
   "picker": {
@@ -119,7 +119,7 @@
     "suggestions": "Jugadores del grupo"
   },
   "live": {
-    "status": "En vivo · {{elapsed}} · {{buyIn}} de entrada",
+    "status": "En vivo hace {{elapsed}}",
     "share": "Compartir enlace",
     "linkCopied": "Enlace copiado",
     "copyFailed": "No se pudo copiar — compartí este enlace manualmente: {{url}}",
@@ -133,11 +133,12 @@
     "refill": "+ Recarga",
     "addLate": "+ Agregar jugador tarde",
     "latePlayer": "Agregar jugador tarde o elegir del grupo",
-    "last": "Último: {{name}} recargó · {{ago}}",
+    "last": "Último: {{name}} recargó, {{ago}}",
     "undo": "Deshacer",
     "endGame": "Terminar y cobrar",
     "refillsUsed_one": "{{used}} de {{count}} recarga usada",
-    "refillsUsed_other": "{{used}} de {{count}} recargas usadas"
+    "refillsUsed_other": "{{used}} de {{count}} recargas usadas",
+    "buyInAmount": "Entrada {{amount}}"
   },
   "cashOut": {
     "title": "Cobrar",
@@ -156,8 +157,8 @@
   },
   "settle": {
     "title": "Saldar cuentas",
-    "subtitleMatch": "{{name}} · {{total}} en juego · los totales cierran",
-    "subtitleSplit": "{{name}} · {{total}} en juego · {{difference}} repartidos en partes iguales",
+    "subtitleMatch": "{{name}}: {{total}} en juego, los totales cierran",
+    "subtitleSplit": "{{name}}: {{total}} en juego, {{difference}} repartidos en partes iguales",
     "results": "Resultados",
     "whoPays": "Quién le paga a quién",
     "share": "Compartir resumen",

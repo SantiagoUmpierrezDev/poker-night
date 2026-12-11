@@ -11,6 +11,20 @@ import { formatMoney } from '../lib/money'
 import { shareOrCopy } from '../lib/share'
 import { formatAgo, formatElapsed, useNow } from '../lib/time'
 
+// The first render doesn't animate; any later increase (a local refill or one seen by polling) drops the newest chip.
+function RefillChips({ used, max, label }: { used: number; max: number; label: string }) {
+  const [state, setState] = useState({ used, drop: -1 })
+  if (state.used !== used) setState({ used, drop: used > state.used ? used - 1 : -1 })
+  const drop = state.drop
+  return (
+    <span className="chipstack" role="img" aria-label={label}>
+      {Array.from({ length: max }, (_, i) => (
+        <span key={i} className={`rchip${i < used ? ' filled' : ''}${i === drop ? ' drop' : ''}`} />
+      ))}
+    </span>
+  )
+}
+
 export function LiveGame({ session }: { session: SessionResponse }) {
   const { t, i18n } = useTranslation()
   const toast = useToast()
@@ -44,12 +58,13 @@ export function LiveGame({ session }: { session: SessionResponse }) {
           </button>
         }
       />
-      <p className="status"><span className="dot" aria-hidden="true" />{t('live.status', { elapsed: formatElapsed(session.startedAt, now), buyIn: money(session.buyInAmount) })}</p>
+      <p className="status"><span className="dot" aria-hidden="true" />{t('live.status', { elapsed: formatElapsed(session.startedAt, now) })}</p>
 
       <section className="bank" aria-label={t('live.bank')}>
         <div>
           <span className="bank-label">{t('live.bank')}</span>
-          <div className="mono bank-total" data-testid="bank-total">{money(session.totalInBank)}</div>
+          <span className="amount bank-total" data-testid="bank-total">{money(session.totalInBank)}</span>
+          <div className="bank-buyin">{t('live.buyInAmount', { amount: money(session.buyInAmount) })}</div>
         </div>
         <div className="bank-side">
           <span>{t('live.buyIns', { count: session.players.length })}</span>
@@ -57,13 +72,13 @@ export function LiveGame({ session }: { session: SessionResponse }) {
         </div>
       </section>
 
-      <ul className="stack list">
+      <ul className="rows">
         {session.players.map((p) => {
           const left = max === null ? null : max - p.refillCount
           const warn = left === 1
           const maxed = left !== null && left <= 0
           return (
-            <li key={p.playerId} className={`card player${warn ? ' warn' : ''}`}>
+            <li key={p.playerId} className={warn ? 'warn' : undefined}>
               <div className="grow">
                 <div className="row">
                   <span className="player-name">{p.displayName}</span>
@@ -71,17 +86,15 @@ export function LiveGame({ session }: { session: SessionResponse }) {
                   {maxed && <span className="badge-inline">{t('live.maxReached')}</span>}
                 </div>
                 <div className="row" style={{ marginTop: 6 }}>
-                  <span className="mono">{money(p.totalBuyIn)}</span>
+                  <span className="amount">{money(p.totalBuyIn)}</span>
                   {max === null ? (
-                    <span className="mono muted">×{p.refillCount}</span>
+                    <span className="refills-unlimited"><span className="rchip filled" aria-hidden="true" /><span className="amount">×{p.refillCount}</span></span>
                   ) : (
-                    <span className="dots" role="img" aria-label={t('live.refillsUsed', { used: p.refillCount, max, count: max })}>
-                      {Array.from({ length: max }, (_, i) => <span key={i} className={`dot-ring${i < p.refillCount ? ' filled' : ''}`} />)}
-                    </span>
+                    <RefillChips used={p.refillCount} max={max} label={t('live.refillsUsed', { used: p.refillCount, max, count: max })} />
                   )}
                 </div>
               </div>
-              <button type="button" className="btn soft refill-btn" disabled={refill.isPending} onClick={() => refill.mutate(p.playerId)}>
+              <button type="button" className="btn refill-btn" disabled={refill.isPending} onClick={() => refill.mutate(p.playerId)}>
                 {t('live.refill')}
               </button>
             </li>

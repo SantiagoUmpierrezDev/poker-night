@@ -74,9 +74,9 @@ export function Group() {
       <section className="stack" aria-labelledby="h-players">
         <h2 id="h-players">{t('group.players')}</h2>
         {players.data && activePlayers.length === 0 && <p className="muted">{t('group.noPlayers')}</p>}
-        <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        <ul className="rows">
           {activePlayers.map((p) => (
-            <li key={p.id} className="card">{p.displayName}</li>
+            <li key={p.id}><span className="player-name">{p.displayName}</span></li>
           ))}
         </ul>
         <form className="row" onSubmit={addPlayer}>
@@ -98,10 +98,10 @@ export function Group() {
       <section className="stack" aria-labelledby="h-history">
         <h2 id="h-history">{t('group.history')}</h2>
         {sessions.data?.length === 0 && <p className="muted">{t('group.noHistory')}</p>}
-        <ul className="stack" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+        <ul className="rows">
           {sessions.data?.map((s) => (
             <li key={s.id}>
-              <Link to={`/sessions/${s.id}`} className="card">
+              <Link to={`/sessions/${s.id}`} className="row-link">
                 <span>
                   <strong>{s.name}</strong>
                   <br />
@@ -110,7 +110,7 @@ export function Group() {
                 <span style={{ textAlign: 'right' }}>
                   <span className={`badge ${s.status.toLowerCase()}`}>{t(`status.${s.status}`)}</span>
                   <br />
-                  <span className="mono">{formatMoney(s.totalInBank, s.currency, lang)}</span>
+                  <span className="amount">{formatMoney(s.totalInBank, s.currency, lang)}</span>
                 </span>
               </Link>
             </li>

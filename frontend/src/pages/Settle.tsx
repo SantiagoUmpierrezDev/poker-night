@@ -52,29 +52,29 @@ export function Settle({ session }: { session: SessionResponse }) {
       <Header title={t('settle.title')} back={<BackLink to={`/groups/${session.groupId}`} />} />
       <p className="muted">{summary}</p>
 
-      <section className="card list-card" aria-labelledby="s-results">
+      <section className="stack" aria-labelledby="s-results">
         <h2 id="s-results">{t('settle.results')}</h2>
-        <ul className="stack list">
+        <ul className="rows">
           {results.map((p) => (
-            <li key={p.playerId} className="row" style={{ justifyContent: 'space-between' }}>
+            <li key={p.playerId} style={{ justifyContent: 'space-between' }}>
               <span className="player-name">{p.displayName}</span>
-              <span className="mono" style={{ color: (p.net ?? 0) < 0 ? 'var(--negative)' : 'var(--positive)' }}>{signed(p.net ?? 0)}</span>
+              <span className={`amount net ${(p.net ?? 0) < 0 ? 'loss' : 'win'}`}>{signed(p.net ?? 0)}</span>
             </li>
           ))}
         </ul>
       </section>
 
       <section className="stack" aria-labelledby="s-transfers">
-        <div className="row" style={{ justifyContent: 'space-between' }}>
+        <div className="meta">
           <h2 id="s-transfers">{t('settle.whoPays')}</h2>
-          <span className="muted">{`${t('settle.transfers', { count: session.transfers.length })} · ${t('settle.paid', { count: paidCount })}`}</span>
+          <span className="muted">{`${t('settle.transfers', { count: session.transfers.length })}, ${t('settle.paid', { count: paidCount })}`}</span>
         </div>
-        <ul className="stack list">
+        <ul className="rows">
           {session.transfers.map((x) => {
             const paid = x.paidAt !== null
             return (
-              <li key={x.id}>
-                <label className={`card transfer${paid ? ' paid' : ''}`}>
+              <li key={x.id} className="flush">
+                <label className={`transfer${paid ? ' paid' : ''}`}>
                   <input
                     type="checkbox"
                     className="check"
@@ -85,7 +85,7 @@ export function Settle({ session }: { session: SessionResponse }) {
                   <span className="grow">
                     {paid ? `${x.fromDisplayName} → ${x.toDisplayName}` : <><strong>{x.fromDisplayName}</strong> → {x.toDisplayName}</>}
                   </span>
-                  <span className="mono">{money(x.amount)}</span>
+                  <span className="amount">{money(x.amount)}</span>
                 </label>
               </li>
             )

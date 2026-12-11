@@ -75,7 +75,7 @@ function NewGameForm({ group }: { group: GroupResponse }) {
       <div className="grid2">
         <div className="field">
           <label className="label" htmlFor="n-buyin">{t('newGame.buyIn')}</label>
-          <input id="n-buyin" className="mono" inputMode="decimal" value={buyIn} onChange={(e) => setBuyIn(e.target.value)} />
+          <input id="n-buyin" className="amount" inputMode="decimal" value={buyIn} onChange={(e) => setBuyIn(e.target.value)} />
         </div>
         <div className="field">
           <label className="label" htmlFor="n-cur">{t('newGame.currency')}</label>
@@ -97,7 +97,7 @@ function NewGameForm({ group }: { group: GroupResponse }) {
         </div>
         <div className="stepper" role="group" aria-labelledby="n-refills">
           <button type="button" className="btn icon" aria-label={t('home.decrease')} disabled={unlimited || refills <= 0} onClick={() => setRefills(refills - 1)}>−</button>
-          <output className="mono" aria-live="polite">{unlimited ? '∞' : refills}</output>
+          <output className="amount" aria-live="polite">{unlimited ? '∞' : refills}</output>
           <button type="button" className="btn icon" aria-label={t('home.increase')} disabled={unlimited || refills >= 50} onClick={() => setRefills(refills + 1)}>+</button>
         </div>
       </div>

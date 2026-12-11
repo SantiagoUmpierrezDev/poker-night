@@ -51,6 +51,7 @@ function CashOutForm({ session }: { session: SessionResponse }) {
           <span className="grow">{t('cashOut.player')}</span>
           <span className="amount-col">{t('cashOut.leavesWith')}</span>
         </div>
+        <div className="rows">
         {players.map((p, i) => (
           <div key={p.playerId} className="row cols">
             <div className="grow">
@@ -60,7 +61,7 @@ function CashOutForm({ session }: { session: SessionResponse }) {
             <input
               id={`cashout-${p.playerId}`}
               aria-describedby={`cashout-${p.playerId}-hint`}
-              className="mono amount-col"
+              className="amount amount-col"
               inputMode="decimal"
               value={inputs[i]}
               aria-invalid={inputs[i] !== '' && sum.amounts[i] === null}
@@ -68,15 +69,16 @@ function CashOutForm({ session }: { session: SessionResponse }) {
             />
           </div>
         ))}
+        </div>
       </div>
 
       <section className="card summary" aria-label={t('cashOut.summary')}>
-        <div className="row"><span className="grow">{t('cashOut.putInTotal')}</span><span className="mono">{money(sum.putIn)}</span></div>
-        <div className="row"><span className="grow">{t('cashOut.leavingWith')}</span><span className="mono">{money(sum.leavingWith)}</span></div>
+        <div className="row"><span className="grow">{t('cashOut.putInTotal')}</span><span className="amount">{money(sum.putIn)}</span></div>
+        <div className="row"><span className="grow">{t('cashOut.leavingWith')}</span><span className="amount">{money(sum.leavingWith)}</span></div>
         <hr />
-        <div className="row" style={diff !== 0 ? { color: 'var(--warn-text)' } : undefined}>
+        <div className={`row${diff !== 0 ? ' diff' : ''}`}>
           <strong className="grow">{t('cashOut.difference')}</strong>
-          <strong className="mono">{signed(diff)}</strong>
+          <strong className="amount">{signed(diff)}</strong>
         </div>
       </section>
 
