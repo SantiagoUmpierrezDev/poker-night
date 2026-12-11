@@ -6,7 +6,7 @@ A mobile-first web app for running home poker cash games with friends.
 
 During the night the host records buy-ins and refills. At the end they enter how much money each player leaves with, and the app works out **who pays whom with as few transfers as possible**. If what players leave with doesn't match what went in, the app flags it: the host can recount or settle anyway, splitting the difference evenly.
 
-> Status: the backend is complete (groups, players, live game and close-out). The React frontend is on its way.
+> Status: backend and frontend cover a full night: groups, players, live game, cash-out and settling up. Not deployed yet.
 
 ## Stack
 
@@ -14,12 +14,13 @@ During the night the host records buy-ins and refills. At the end they enter how
 - **Database:** PostgreSQL 17 (Docker Compose)
 - **Tests:** xUnit, with integration tests against a real Postgres via Testcontainers
 - **API docs:** .NET's built-in OpenAPI + Scalar
-- **CI:** GitHub Actions (build and tests on every push and PR)
-- **Frontend (coming soon):** React + Vite, with dark mode and English/Spanish
+- **Frontend:** React 19 + Vite + TypeScript, TanStack Query, React Router, react-i18next (English/Spanish), light and dark themes from CSS variables
+- **Frontend tests:** Vitest + Testing Library; lint with oxlint
+- **CI:** GitHub Actions (backend build and tests, frontend lint, tests and build, on every push and PR)
 
 ## Running it
 
-Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download) and Docker.
+Requirements: [.NET 10 SDK](https://dotnet.microsoft.com/download), [Node.js](https://nodejs.org) LTS and Docker.
 
 ```bash
 # 1. Database
@@ -38,11 +39,24 @@ dotnet run --launch-profile http
 
 Interactive docs are at `http://localhost:5066/scalar` (Development only).
 
+```bash
+# 5. Frontend (in another terminal, from the repo root)
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`. The Vite dev server proxies `/api` to the API on port 5066, so start the API first. To try it on your phone, run `npm run dev -- --host` and open the LAN address it prints (sharing falls back to a message instead of the clipboard there, since plain `http` isn't a secure context).
+
 ### Tests
 
 ```bash
 cd backend
 dotnet test
+
+cd ../frontend
+npm test        # Vitest
+npm run lint    # oxlint
 ```
 
 The integration tests start their own throwaway Postgres 17 container, so they need Docker running but never touch the development database.
@@ -55,6 +69,7 @@ Every endpoint that changes a game returns the full state (`SessionResponse`), s
 |---|---|---|
 | POST | `/api/groups` | Create a group (default buy-in, max refills and currency) |
 | GET | `/api/groups/{id}` | Get a group |
+| GET | `/api/groups/{groupId}/sessions` | List a group's games, newest first (status, bank total, player count) |
 | POST / GET | `/api/groups/{groupId}/players` | Add or list players (names are unique, case-insensitive) |
 | POST | `/api/groups/{groupId}/sessions` | Start a game (creates each player's initial buy-in) |
 | GET | `/api/sessions/{id}` | Live state: players, buy-ins, totals and transfers |
@@ -79,10 +94,13 @@ A game's lifecycle: `Open` → `Settled` → `Closed`.
 - **Money is validated at the boundary.** Amounts accept at most 2 decimals (`[Cents]`); otherwise Postgres would silently round them when storing into `numeric(12,2)`.
 - **Case-insensitive names.** `display_name` is `citext` with a unique index per group, so "Ana" and "ana" collide in the database even when two requests arrive at once.
 - **Sortable IDs.** IDs are v7 `Guid`s (`Guid.CreateVersion7()`), which sort by creation time without an extra column.
+- **No accounts; the link is the key.** "My groups" lives in the browser's `localStorage`, and anyone with a game's link can update it, so the host can share it with the table.
+- **The client redraws from the server.** Every mutation response replaces the cached game, the live game polls every 5 s while open, and a 409 refetches and shows a translated message. Errors are translated per action and status instead of showing the backend's English text.
+- **Money input in both locales.** The cash-out difference is computed in integer cents, and amounts accept `1.500` / `1,500` as thousands and `100,50` / `100.50` as decimals.
 
 ## Next steps
 
-- [ ] Mobile-first React frontend, with dark mode (CSS variables) and i18n (`react-i18next`)
+- [x] Mobile-first React frontend, with dark mode (CSS variables) and i18n (`react-i18next`)
 - [ ] Deployment
 - [ ] Calculator v2: dynamic programming over bitmasks for the true optimum (the most subgroups that sum to 0), using the greedy within each subgroup and as a fallback for many players. A counterexample for the greedy: +7, +5, −5, −4, −3, where the optimum is 3 transfers and the greedy makes 4.
 - [ ] PWA (optional)
