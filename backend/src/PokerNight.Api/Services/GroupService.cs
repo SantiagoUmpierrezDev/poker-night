@@ -17,7 +17,7 @@ public class GroupService(PokerNightDbContext db)
             DefaultBuyIn = request.DefaultBuyIn,
             DefaultMaxRefills = request.DefaultMaxRefills,
             DefaultCurrency = request.DefaultCurrency,
-            CreatedAt = DateTimeOffset.UtcNow
+            CreatedAt = Clock.UtcNow
         };
 
         db.Groups.Add(group);
