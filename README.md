@@ -119,7 +119,7 @@ A game's lifecycle: `Open` → `Settled` → `Closed`.
 ## Next steps
 
 - [x] Mobile-first React frontend, with dark mode (CSS variables) and i18n (`react-i18next`)
-- [ ] Deployment (image ready; Vercel + Neon setup in [Deploy](#deploy))
+- [x] Deployment on Vercel + Neon (free tiers), see [Deploy](#deploy)
 - [x] Calculator v2: exact minimum number of transfers.
 - [ ] PWA (optional)
 
