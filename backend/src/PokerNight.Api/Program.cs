@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using PokerNight.Api.Data;
+using PokerNight.Api.Exceptions;
 using PokerNight.Api.Services;
 using Scalar.AspNetCore;
 
@@ -13,7 +14,11 @@ builder.Services.AddDbContext<PokerNightDbContext>(options =>
     options.UseNpgsql(builder.Configuration.GetConnectionString("Default"))
            .UseSnakeCaseNamingConvention());
 
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
+
 builder.Services.AddScoped<GroupService>();
+builder.Services.AddScoped<PlayerService>();
 
 builder.Services.AddOpenApi();
 
@@ -26,6 +31,8 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
+
+app.UseExceptionHandler();
 
 app.UseHttpsRedirection();
 

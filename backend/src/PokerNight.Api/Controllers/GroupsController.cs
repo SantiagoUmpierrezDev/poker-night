@@ -18,7 +18,6 @@ public class GroupsController(GroupService service) : ControllerBase
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<GroupResponse>> GetGroup(Guid id)
     {
-        var group = await service.GetGroupAsync(id);
-        return group is null ? NotFound() : Ok(group);
+        return Ok(await service.GetGroupAsync(id));
     }
 }

@@ -1,6 +1,7 @@
 using PokerNight.Api.Contracts;
 using PokerNight.Api.Data;
 using PokerNight.Api.Entities;
+using PokerNight.Api.Exceptions;
 
 
 namespace PokerNight.Api.Services;
@@ -25,9 +26,11 @@ public class GroupService(PokerNightDbContext db)
         return GroupResponse.FromEntity(group);
     }
 
-    public async Task<GroupResponse?> GetGroupAsync(Guid id)
+    public async Task<GroupResponse> GetGroupAsync(Guid id)
     {
         var group = await db.Groups.FindAsync(id);
-        return group is null ? null : GroupResponse.FromEntity(group);
+        return group is null
+            ? throw new NotFoundException($"Group {id} not found")
+            : GroupResponse.FromEntity(group);
     }
 }
