@@ -22,4 +22,8 @@ public class GroupsController(GroupService service) : ControllerBase
     {
         return Ok(await service.GetGroupAsync(id));
     }
+
+    [HttpGet("{id:guid}/stats")]
+    public async Task<ActionResult<IReadOnlyList<CurrencyStatsResponse>>> GetStats(Guid id)
+        => Ok(await service.GetStatsAsync(id));
 }

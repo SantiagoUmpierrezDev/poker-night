@@ -23,6 +23,9 @@ export interface SessionSummary {
   playerCount: number
 }
 
+export interface PlayerStats { playerId: string; displayName: string; games: number; net: number; wins: number; biggestWin: number | null }
+export interface CurrencyStats { currency: Currency; games: number; players: PlayerStats[] }
+
 export interface BuyIn { id: string; kind: 'Initial' | 'Refill'; amount: number; createdAt: string }
 
 export interface SessionPlayer {

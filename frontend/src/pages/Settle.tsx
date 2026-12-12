@@ -6,6 +6,8 @@ import { BackLink } from '../components/BackLink'
 import { Header } from '../components/Header'
 import { useToast } from '../components/toastContext'
 import { formatMoney } from '../lib/money'
+import { receiptFilename } from '../lib/receipt'
+import { shareReceiptFile } from '../lib/receiptShare'
 import { shareOrCopy } from '../lib/share'
 
 // Standalone route: /sessions/:id/settle (redirects to the live game while Open).
@@ -46,6 +48,18 @@ export function Settle({ session }: { session: SessionResponse }) {
     '',
     ...session.transfers.map((x) => `${x.fromDisplayName} → ${x.toDisplayName}: ${money(x.amount)}`),
   ].join('\n')
+
+  // Receipt PNG (share sheet or download); if it can't be drawn, fall back to the text summary.
+  const shareSummary = async () => {
+    try {
+      const { renderReceipt } = await import('../lib/receiptCanvas')
+      const blob = await renderReceipt(session, t, i18n.language)
+      const done = await shareReceiptFile(blob, receiptFilename(new Date(session.settledAt ?? Date.now())), { title: session.name, text: shareText })
+      if (done === 'downloaded') toast(t('receipt.saved'))
+    } catch {
+      await shareOrCopy({ title: session.name, text: shareText }, () => toast(t('settle.summaryCopied')), () => toast(t('settle.copyFailed')))
+    }
+  }
 
   return (
     <div className="screen">
@@ -109,7 +123,7 @@ export function Settle({ session }: { session: SessionResponse }) {
       )}
 
       <div className="bottom-bar grid2">
-        <button type="button" className="btn" onClick={() => void shareOrCopy({ title: session.name, text: shareText }, () => toast(t('settle.summaryCopied')), () => toast(t('settle.copyFailed')))}>
+        <button type="button" className="btn" onClick={() => void shareSummary()}>
           {t('settle.share')}
         </button>
         {settled ? (

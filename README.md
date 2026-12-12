@@ -124,7 +124,7 @@ A game's lifecycle: `Open` → `Settled` → `Closed`.
 - **Fewest transfers.** Each player's net is `cash-out − buy-ins + adjustment`, and all nets sum to 0. A zero-sum group of k players settles with k − 1 transfers, so the minimum is `n − (most disjoint zero-sum groups)`. A dynamic program over player subsets (bitmasks, O(2ⁿ·n)) finds that maximum, and each group is settled by pairing its largest debtor with its largest creditor. Above 18 players it falls back to that greedy pairing over everyone (still at most `n − 1` transfers). For +7, +5, −5, −4, −3 the greedy alone makes 4 transfers; the optimum is 3.
 - **The difference is split in whole cents.** When settling with a discrepancy, the split is computed in cents (`long`), not `decimal`, so the nets sum to *exactly* 0. The leftover cent never goes to the biggest winner.
 - **Totals are computed, transfers are stored.** Totals are derived from the buy-ins, so they can never drift. Transfers are stored because they get marked as paid.
-- **Nothing is deleted.** Undoing a refill sets `voided_at`, so the history stays. The initial buy-in can't be voided, and voiding twice is a no-op (it survives a double tap on "Undo").
+- **Nothing is deleted.** Undoing a refill sets `voided_at`, so the history stays. The initial buy-in can't be voided, and voiding twice is a no-op (it survives a double tap on "Undo"). The one exception: a game still in progress that was created by mistake can be deleted (`DELETE /api/sessions/{id}`, hard delete with its buy-ins; settled games must be reopened first).
 - **Optimistic concurrency.** Every operation on a game updates its row, which uses Postgres's `xmin` system column as a version token. If two changes collide (say, a double tap on "Settle up"), one gets a 409 instead of duplicating transfers.
 - **Money is validated at the boundary.** Amounts accept at most 2 decimals (`[Cents]`); otherwise Postgres would silently round them when storing into `numeric(12,2)`.
 - **Case-insensitive names.** `display_name` is `citext` with a unique index per group, so "Ana" and "ana" collide in the database even when two requests arrive at once.
@@ -139,6 +139,7 @@ A game's lifecycle: `Open` → `Settled` → `Closed`.
 - [x] Mobile-first React frontend, with dark mode (CSS variables) and i18n (`react-i18next`)
 - [x] Deployment on Vercel + Neon (free tiers), see [Deploy](#deploy)
 - [x] Calculator v2: exact minimum number of transfers.
+- [x] Group leaderboard, deleting an open game, and a shareable receipt image of each settled game
 - [ ] PWA (optional)
 
 ## License

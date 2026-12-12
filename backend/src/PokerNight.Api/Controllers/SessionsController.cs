@@ -54,4 +54,11 @@ public class SessionsController(SessionService service) : ControllerBase
     [HttpPost("{id:guid}/reopen")]
     public async Task<ActionResult<SessionResponse>> Reopen(Guid id)
         => Ok(await service.ReopenAsync(id));
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id)
+    {
+        await service.DeleteAsync(id);
+        return NoContent();
+    }
 }

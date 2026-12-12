@@ -186,17 +186,16 @@ test('the share button copies the game link, or uses the native share sheet when
   await expect.poll(() => page.evaluate(() => (window as unknown as { shared: { url?: string } | null }).shared?.url)).toBe(page.url())
 })
 
-test('the settle screen can copy a text summary', async ({ page, context }) => {
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+test('the settle screen saves the summary as a receipt image when the browser cannot share files', async ({ page }) => {
   await page.addInitScript(() => Object.defineProperty(navigator, 'share', { value: undefined, configurable: true }))
   await createGroup(page, { buyIn: '100' })
   await startGame(page, ['Ann', 'Bob'])
   await cashOut(page, { Ann: 150, Bob: 50 })
   await page.getByRole('button', { name: 'Settle up' }).click()
+  const download = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Share summary' }).click()
-  await expect(page.getByRole('alert').filter({ hasText: 'Summary copied' })).toBeVisible()
-  const text = await page.evaluate(() => navigator.clipboard.readText())
-  expect(text).toContain('Bob → Ann: $50')
+  expect((await download).suggestedFilename()).toMatch(/\.png$/)
+  await expect(page.getByRole('alert').filter({ hasText: 'Receipt saved' })).toBeVisible()
 })
 
 test('theme persists across a reload', async ({ page }) => {

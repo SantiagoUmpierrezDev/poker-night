@@ -238,6 +238,18 @@ public class SessionService(PokerNightDbContext db)
         return SessionResponse.FromEntity(session);
     }
 
+    // Only open games (no transfers yet): session players and buy-ins go with it via FK cascade.
+    public async Task DeleteAsync(Guid sessionId)
+    {
+        var session = await db.Sessions.SingleOrDefaultAsync(s => s.Id == sessionId)
+            ?? throw new NotFoundException($"Session {sessionId} not found");
+        if (session.Status != SessionStatus.Open)
+            throw new ConflictException("Only an open game can be deleted. Reopen it first.");
+
+        db.Sessions.Remove(session);
+        await SaveSessionChangesAsync();
+    }
+
     // Every session mutation touches the sessions row (UpdatedAt), so the xmin token serializes them: a concurrent change makes this UPDATE affect 0 rows.
     private async Task SaveSessionChangesAsync()
     {

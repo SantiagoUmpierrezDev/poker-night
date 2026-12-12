@@ -5,6 +5,7 @@ import { ApiError, errorMessage } from '../api/client'
 import { useCreatePlayer, useGroup, useGroupSessions, usePlayers } from '../api/queries'
 import { BackLink } from '../components/BackLink'
 import { Header } from '../components/Header'
+import { Leaderboard } from '../components/Leaderboard'
 import { formatMoney } from '../lib/money'
 import { addMyGroup, removeMyGroup } from '../lib/myGroups'
 
@@ -70,6 +71,8 @@ export function Group() {
       )}
 
       <Link to={`/groups/${g.id}/new`} className="btn cta">{t('group.newGame')}</Link>
+
+      <Leaderboard groupId={g.id} />
 
       <section className="stack" aria-labelledby="h-players">
         <h2 id="h-players">{t('group.players')}</h2>

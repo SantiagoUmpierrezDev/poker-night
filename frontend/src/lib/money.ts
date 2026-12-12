@@ -1,11 +1,11 @@
 export type Currency = 'UYU' | 'USD'
 
-export function formatMoney(amount: number, currency: Currency, lang: string): string {
+export function formatMoney(amount: number, currency: Currency, lang: string, fixed = false): string {
   return new Intl.NumberFormat(lang === 'es' ? 'es-UY' : 'en-US', {
     style: 'currency',
     currency,
     currencyDisplay: 'narrowSymbol',
-    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+    minimumFractionDigits: !fixed && Number.isInteger(amount) ? 0 : 2,
     maximumFractionDigits: 2,
   }).format(amount)
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link } from 'react-router'
-import { useLateJoin, useRefill, useVoidBuyIn } from '../api/queries'
+import { Link, useNavigate } from 'react-router'
+import { useDeleteSession, useLateJoin, useRefill, useVoidBuyIn } from '../api/queries'
 import type { SessionResponse } from '../api/types'
 import { BackLink } from '../components/BackLink'
 import { Header } from '../components/Header'
@@ -32,6 +32,8 @@ export function LiveGame({ session }: { session: SessionResponse }) {
   const refill = useRefill(session.id)
   const voidBuyIn = useVoidBuyIn(session.id)
   const lateJoin = useLateJoin(session.id)
+  const del = useDeleteSession(session.id, session.groupId)
+  const navigate = useNavigate()
   const [adding, setAdding] = useState(false)
   const lang = i18n.language
   const money = (n: number) => formatMoney(n, session.currency, lang)
@@ -116,6 +118,17 @@ export function LiveGame({ session }: { session: SessionResponse }) {
       ) : (
         <button type="button" className="btn dashed" onClick={() => setAdding(true)}>{t('live.addLate')}</button>
       )}
+
+      <button
+        type="button"
+        className="btn link"
+        disabled={del.isPending}
+        onClick={() => {
+          if (window.confirm(t('live.deleteConfirm'))) del.mutate(undefined, { onSuccess: () => void navigate(`/groups/${session.groupId}`) })
+        }}
+      >
+        {t('live.delete')}
+      </button>
 
       <div className="bottom-bar">
         {lastRefill && (

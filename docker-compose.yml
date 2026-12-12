@@ -38,7 +38,7 @@ services:
       RateLimiting__GroupCreatesPerHour: "100000"
       RateLimiting__ApiPerMinute: "100000"
     ports:
-      - "8080:80"
+      - "${E2E_PORT:-8080}:80"
     healthcheck:
       # The aspnet image has no curl; bash's /dev/tcp is enough because migrations run before Kestrel listens.
       test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/80"]

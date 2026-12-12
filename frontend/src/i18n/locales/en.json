@@ -57,6 +57,10 @@
     },
     "reopen": {
       "409": "Could not reopen: some transfers are already paid or the game changed."
+    },
+    "delete": {
+      "404": "This game no longer exists.",
+      "409": "Only a game in progress can be deleted. Reopen it first."
     }
   },
   "home": {
@@ -92,6 +96,15 @@
     "noHistory": "No games yet.",
     "players_one": "{{count}} player",
     "players_other": "{{count}} players"
+  },
+  "stats": {
+    "title": "Leaderboard",
+    "currency": "Currency",
+    "rank": "Position {{rank}}",
+    "games_one": "Based on {{count}} finished game",
+    "games_other": "Based on {{count}} finished games",
+    "playerGames_one": "{{count}} game",
+    "playerGames_other": "{{count}} games"
   },
   "session": {
     "title": "Game",
@@ -136,6 +149,8 @@
     "latePlayer": "Add late player or pick from group",
     "last": "Last: {{name}} refilled, {{ago}}",
     "undo": "Undo",
+    "delete": "Delete game",
+    "deleteConfirm": "Delete this game? Its buy-ins will be lost for good.",
     "endGame": "End game & cash out",
     "refillsUsed_one": "{{used}} of {{count}} refill used",
     "refillsUsed_other": "{{used}} of {{count}} refills used",
@@ -172,5 +187,27 @@
     "transfers_other": "{{count}} transfers",
     "paid_one": "{{count}} paid",
     "paid_other": "{{count}} paid"
+  },
+  "receipt": {
+    "official": "*** OFFICIAL GAME SUMMARY ***",
+    "game": "Game: {{name}}",
+    "when": "Date: {{date}} | Time: {{time}}",
+    "currency": "Currency: {{code}} ({{symbol}}) | Buy-in: {{buyIn}}",
+    "total": "Total in play: {{amount}}",
+    "entries": "Buy-ins: {{players}} | Refills: {{refills}}",
+    "colPos": "Pos",
+    "colPlayer": "Player",
+    "colEntries": "Buy-ins",
+    "colResult": "Result",
+    "whoPays": "Who pays whom",
+    "noTransfers": "Nobody owes anything",
+    "awards": "Awards of the night",
+    "mvp": "MVP: {{name}} ({{amount}})",
+    "cashier": "The cashier: {{name}} ({{count}}x buy-ins / {{net}})",
+    "balanced": "Status: books balanced",
+    "split": "Status: {{amount}} difference split evenly",
+    "thanks": "Thanks for playing!",
+    "madeWith": "Made with {{host}}",
+    "saved": "Receipt saved"
   }
 }

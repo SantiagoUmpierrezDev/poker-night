@@ -57,6 +57,10 @@
     },
     "reopen": {
       "409": "No se pudo reabrir: hay pagos ya hechos o la partida cambió."
+    },
+    "delete": {
+      "404": "Esta partida ya no existe.",
+      "409": "Solo se puede borrar una partida en curso. Reabrila primero."
     }
   },
   "home": {
@@ -92,6 +96,15 @@
     "noHistory": "Todavía no hay partidas.",
     "players_one": "{{count}} jugador",
     "players_other": "{{count}} jugadores"
+  },
+  "stats": {
+    "title": "Tabla",
+    "currency": "Moneda",
+    "rank": "Puesto {{rank}}",
+    "games_one": "Según {{count}} partida terminada",
+    "games_other": "Según {{count}} partidas terminadas",
+    "playerGames_one": "{{count}} partida",
+    "playerGames_other": "{{count}} partidas"
   },
   "session": {
     "title": "Partida",
@@ -136,6 +149,8 @@
     "latePlayer": "Agregar jugador tarde o elegir del grupo",
     "last": "Último: {{name}} recargó, {{ago}}",
     "undo": "Deshacer",
+    "delete": "Borrar partida",
+    "deleteConfirm": "¿Borrar esta partida? Se pierden las entradas para siempre.",
     "endGame": "Terminar y cobrar",
     "refillsUsed_one": "{{used}} de {{count}} recarga usada",
     "refillsUsed_other": "{{used}} de {{count}} recargas usadas",
@@ -172,5 +187,27 @@
     "transfers_other": "{{count}} pagos",
     "paid_one": "{{count}} hecho",
     "paid_other": "{{count}} hechos"
+  },
+  "receipt": {
+    "official": "*** RESUMEN OFICIAL DE PARTIDA ***",
+    "game": "Partida: {{name}}",
+    "when": "Fecha: {{date}} | Hora: {{time}} HS",
+    "currency": "Moneda: {{code}} ({{symbol}}) | Entrada: {{buyIn}}",
+    "total": "Total en juego: {{amount}}",
+    "entries": "Entradas: {{players}} | Recargas: {{refills}}",
+    "colPos": "Pos",
+    "colPlayer": "Jugador",
+    "colEntries": "Entradas",
+    "colResult": "Resultado",
+    "whoPays": "Quién le paga a quién",
+    "noTransfers": "Nadie le debe a nadie",
+    "awards": "Premios de la noche",
+    "mvp": "MVP: {{name}} ({{amount}})",
+    "cashier": "El cajero: {{name}} ({{count}}x entradas / {{net}})",
+    "balanced": "Estado: saldos cerrados / balanced",
+    "split": "Estado: diferencia de {{amount}} repartida por igual",
+    "thanks": "¡Gracias por jugar!",
+    "madeWith": "Generado con {{host}}",
+    "saved": "Recibo guardado"
   }
 }

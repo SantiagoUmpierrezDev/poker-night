@@ -71,3 +71,22 @@ it('late join posts the picked group player and adds them to the table', async (
   expect(url).toBe('/api/sessions/s1/players')
   expect(init?.body).toBe(JSON.stringify({ playerId: 'p3' }))
 })
+
+it('deleting a game asks for confirmation, then returns to the group', async () => {
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+  const fetchMock = stubApi({
+    'GET /sessions/s1': () => open,
+    'GET /groups/g1': () => ({ id: 'g1', name: 'Friday' }),
+    'DELETE /sessions/s1': () => null,
+  })
+  renderRoutes([{ path: '/sessions/:id', element: <Session /> }, { path: '/groups/:groupId', element: <p>group page</p> }], '/sessions/s1')
+
+  const del = await screen.findByRole('button', { name: 'Delete game' })
+  await userEvent.click(del)
+  expect(fetchMock).not.toHaveBeenCalledWith('/api/sessions/s1', expect.objectContaining({ method: 'DELETE' }))
+
+  await userEvent.click(del)
+  expect(await screen.findByText('group page')).toBeInTheDocument()
+  expect(fetchMock).toHaveBeenCalledWith('/api/sessions/s1', expect.objectContaining({ method: 'DELETE' }))
+  confirm.mockRestore()
+})
