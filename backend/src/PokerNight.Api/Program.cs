@@ -1,4 +1,7 @@
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using PokerNight.Api.Data;
 using PokerNight.Api.Exceptions;
@@ -27,6 +30,41 @@ builder.Services.AddDbContext<PokerNightDbContext>(options =>
 
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
+
+// shortcut: limits live in memory per instance (Vercel may run several / restart on scale-to-zero), so they are approximate;
+// move to a shared store (e.g. Redis) if abuse becomes real.
+// Partition key is RemoteIpAddress. ASPNETCORE_FORWARDEDHEADERS_ENABLED trusts X-Forwarded-For from ANY sender (no KnownProxies)
+// and ForwardLimit defaults to 1, so the key is the LAST XFF entry (what the nearest proxy appended). If Vercel adds more than one
+// hop, that entry may be a shared proxy IP and unrelated users would share a bucket; revisit ForwardLimit/KnownProxies then.
+var rl = builder.Configuration.GetSection("RateLimiting");
+var apiPerMinute = rl.GetValue("ApiPerMinute", 300);
+var groupCreatesPerHour = rl.GetValue("GroupCreatesPerHour", 20);
+builder.Services.AddRateLimiter(o =>
+{
+    // Only /api is limited: static files and the SPA fallback get NoLimiter.
+    o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+        !ctx.Request.Path.StartsWithSegments("/api")
+            ? RateLimitPartition.GetNoLimiter("static")
+            : RateLimitPartition.GetFixedWindowLimiter(ClientIp(ctx),
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = apiPerMinute, Window = TimeSpan.FromMinutes(1) }));
+    o.AddPolicy("group-create", ctx => RateLimitPartition.GetFixedWindowLimiter(ClientIp(ctx),
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = groupCreatesPerHour, Window = TimeSpan.FromHours(1) }));
+    o.OnRejected = async (ctx, ct) =>
+    {
+        var http = ctx.HttpContext;
+        http.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+        if (ctx.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+            http.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString();
+        // Ignore TryWriteAsync's bool, like the exception handler: the status is already set.
+        await http.RequestServices.GetRequiredService<IProblemDetailsService>().TryWriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = http,
+            ProblemDetails = new ProblemDetails { Status = 429, Title = "Too Many Requests", Detail = "Too many requests. Try again later." }
+        });
+    };
+});
+
+static string ClientIp(HttpContext ctx) => ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
 builder.Services.AddScoped<GroupService>();
 builder.Services.AddScoped<PlayerService>();
@@ -62,6 +100,8 @@ var staticFiles = new StaticFileOptions
     }
 };
 app.UseStaticFiles(staticFiles);
+
+app.UseRateLimiter();
 
 app.UseAuthorization();
 

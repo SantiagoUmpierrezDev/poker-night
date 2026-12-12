@@ -9,5 +9,42 @@ services:
       - "5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+
+  # End-to-end stack (docker compose --profile e2e up -d --build --wait): throwaway DB + the production image on :8080.
+  db-e2e:
+    profiles: [e2e]
+    image: postgres:17
+    environment:
+      POSTGRES_USER: poker
+      POSTGRES_PASSWORD: poker_e2e
+      POSTGRES_DB: pokernight_e2e
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U poker -d pokernight_e2e"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  app:
+    profiles: [e2e]
+    build: .
+    depends_on:
+      db-e2e:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://poker:poker_e2e@db-e2e:5432/pokernight_e2e?sslmode=disable
+      # Every test creates groups from one IP: lift the rate limits.
+      RateLimiting__GroupCreatesPerHour: "100000"
+      RateLimiting__ApiPerMinute: "100000"
+    ports:
+      - "8080:80"
+    healthcheck:
+      # The aspnet image has no curl; bash's /dev/tcp is enough because migrations run before Kestrel listens.
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/80"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
 volumes:
   pgdata:

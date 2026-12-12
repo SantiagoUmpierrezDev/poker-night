@@ -27,6 +27,7 @@
     "validation": "Hay valores que no son válidos. Revisá e intentá de nuevo.",
     "generic": "Algo salió mal. Intentá de nuevo.",
     "required": "Ingresá un valor válido.",
+    "rateLimited": "Demasiados pedidos seguidos. Esperá un momento y probá de nuevo.",
     "concurrent": "Alguien más modificó la partida. La recargamos, intentá de nuevo.",
     "player": {
       "409": "Ya existe un jugador con ese nombre en el grupo."

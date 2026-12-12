@@ -27,6 +27,7 @@
     "validation": "Some values aren't valid. Check and try again.",
     "generic": "Something went wrong. Please try again.",
     "required": "Enter a valid value.",
+    "rateLimited": "Too many requests in a row. Wait a moment and try again.",
     "concurrent": "The game was changed by someone else. We reloaded it, please try again.",
     "player": {
       "409": "A player with that name already exists in this group."

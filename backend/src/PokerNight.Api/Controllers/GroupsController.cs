@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PokerNight.Api.Contracts;
 using PokerNight.Api.Services;
 
@@ -9,6 +10,7 @@ namespace PokerNight.Api.Controllers;
 public class GroupsController(GroupService service) : ControllerBase
 {
     [HttpPost]
+    [EnableRateLimiting("group-create")]
     public async Task<ActionResult<GroupResponse>> CreateGroup(CreateGroupRequest request)
     {
         var group = await service.CreateGroupAsync(request);

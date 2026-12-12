@@ -61,6 +61,19 @@ npm run lint    # oxlint
 
 The integration tests start their own throwaway Postgres 17 container, so they need Docker running but never touch the development database.
 
+End-to-end tests (Playwright, mobile Chromium) drive the whole app (groups, a game with refills and late joins, cash-out, settling with and without a difference, two devices, sharing, theme and language) against the production Docker image and a throwaway database:
+
+```bash
+docker compose --profile e2e up -d --build --wait db-e2e app   # app on http://localhost:8080
+cd frontend
+npx playwright install chromium   # first time only
+npm run e2e
+cd ..
+docker compose --profile e2e rm -sfv app db-e2e
+```
+
+Name the services in `up`, and don't use `down -v`: that would also delete the development database volume. `E2E_BASE_URL` points the suite at another deployment. CI runs all three suites on every push.
+
 ## Deploy
 
 The root `Dockerfile` builds one image: the frontend is compiled into the API's `wwwroot`, so the app and `/api` share one origin. At startup the image applies migrations (`MIGRATE_ON_STARTUP=true`), listens on `PORT` (default 80) and trusts the proxy's `X-Forwarded-*` headers, since HTTPS ends at the host. The database comes from `ConnectionStrings__Default`, or from a `postgres://` URL in `DATABASE_URL_UNPOOLED` / `DATABASE_URL` (what Neon provides).
@@ -70,6 +83,11 @@ Free setup on Vercel (Container Runtime, in beta) with Neon:
 1. Sign in to [vercel.com](https://vercel.com) with GitHub (Hobby plan) and import this repo. Vercel detects the root `Dockerfile`.
 2. In the project, **Storage → Create → Neon**, free plan, and connect it to the project. This adds the database variables.
 3. Deploy. Every push to `main` redeploys.
+4. Keep previews off the real data: in the Neon connection settings, only connect **Production** (or give previews their own database branch).
+
+The API rate-limits requests per client IP (300 `/api` requests per minute, 20 new groups per hour; `RateLimiting` in `appsettings.json`) and answers 429 beyond that. The limits are in memory per instance, so they are approximate.
+
+**Backups.** `.github/workflows/backup.yml` runs weekly (and on demand from the Actions tab): it dumps the database with `pg_dump` and encrypts it with a passphrase before storing it as a 90-day artifact, because artifacts of a public repo can be downloaded by anyone. It needs two repository secrets: `DATABASE_URL`, set to Neon's **unpooled** URL (`DATABASE_URL_UNPOOLED` in Vercel), and `BACKUP_PASSPHRASE`, kept somewhere safe too, since without it the backups can't be opened. The restore steps are at the top of the workflow file.
 
 To try the image locally:
 

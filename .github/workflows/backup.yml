@@ -1,0 +1,61 @@
+# Encrypted weekly backup of the Neon database (Neon free keeps only ~6 h of restore history).
+#
+# Setup: repo secrets DATABASE_URL (Neon connection URL, use the DIRECT/unpooled one, not the -pooler host)
+# and BACKUP_PASSPHRASE (long random string; store a copy in your password manager, without it backups are useless).
+# The repo is public and artifacts of public repos are downloadable by any GitHub user, so ONLY the encrypted
+# file is uploaded; the plain dump is piped straight into openssl and never touches disk.
+#
+# Restore procedure:
+#   1. Download the artifact (Actions > Backup database > run > Artifacts) and unzip it: you get pokernight-YYYY-MM-DD.dump.enc
+#   2. Decrypt (prompts for the passphrase; or use -pass env:BACKUP_PASSPHRASE):
+#        openssl enc -d -aes-256-cbc -pbkdf2 -in pokernight-YYYY-MM-DD.dump.enc -out pokernight.dump
+#   3. Restore into an EMPTY database: a new Neon branch/project, or local Postgres. Use pg_restore 18 (the same major as the
+#      dump tool, or newer; an older pg_restore refuses newer dumps), e.g. through docker, no local install needed:
+#        docker run --rm -i postgres:18 pg_restore --no-owner --no-acl -d "<target connection URL>" < pokernight.dump
+#      (target on your own machine from inside docker: use host.docker.internal instead of localhost)
+#   4. Delete pokernight.dump afterwards (it is NOT encrypted). To go live again, point DATABASE_URL at the restored database.
+name: Backup database
+
+on:
+  schedule:
+    - cron: "17 3 * * 0" # Sundays 03:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+      # pg_dump must be the same major as the server or newer. Neon's default for new projects is 18 (older projects stay on
+      # their own version, e.g. 17), and a newer pg_dump can dump any older server, so 18 covers both.
+      PG_IMAGE: postgres:18
+    steps:
+      - name: Check secrets
+        run: |
+          for v in DATABASE_URL BACKUP_PASSPHRASE; do
+            if [ -z "${!v}" ]; then echo "::error::Missing repository secret $v (Settings > Secrets and variables > Actions)"; exit 1; fi
+          done
+
+      - name: Dump and encrypt
+        id: dump
+        run: |
+          # The default run shell has no pipefail: without it a failed pg_dump would still leave a valid-looking encrypted file.
+          set -o pipefail
+          file="pokernight-$(date -u +%F).dump.enc"
+          # -e DATABASE_URL (no value) forwards it from the environment without putting it in the command line.
+          docker run --rm -e DATABASE_URL "$PG_IMAGE" sh -c 'pg_dump -Fc --no-owner --no-acl "$DATABASE_URL"' \
+            | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_PASSPHRASE -out "$file"
+          test -s "$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.dump.outputs.file }}
+          path: ${{ steps.dump.outputs.file }}
+          retention-days: 90
+          if-no-files-found: error

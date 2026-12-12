@@ -15,3 +15,7 @@ it('falls back to the validation text on a 400 without a specific key', () => {
 it('falls back to the concurrent text on a 409 without a specific key', () => {
   expect(errorMessage(new ApiError(409, null), t, 'start')).toBe('The game was changed by someone else. We reloaded it, please try again.')
 })
+
+it('explains rate limiting on a 429', () => {
+  expect(errorMessage(new ApiError(429, null), t, 'start')).toBe('Too many requests in a row. Wait a moment and try again.')
+})

@@ -32,6 +32,7 @@ export function errorMessage(err: unknown, t: TFunction, action?: string): strin
   if (!(err instanceof ApiError)) return t('errors.generic')
   const key = `errors.${action}.${err.status}`
   if (action && i18n.exists(key)) return t(key)
+  if (err.status === 429) return t('errors.rateLimited')
   if (err.status === 409) return t('errors.concurrent')
   if (err.status === 400) return t('errors.validation')
   const firstValidation = Object.values(err.problem?.errors ?? {})[0]?.[0]
