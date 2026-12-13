@@ -140,7 +140,6 @@ A game's lifecycle: `Open` → `Settled` → `Closed`.
 - [x] Deployment on Vercel + Neon (free tiers), see [Deploy](#deploy)
 - [x] Calculator v2: exact minimum number of transfers.
 - [x] Group leaderboard, deleting an open game, and a shareable receipt image of each settled game
-- [ ] PWA (optional)
 
 ## License
 
