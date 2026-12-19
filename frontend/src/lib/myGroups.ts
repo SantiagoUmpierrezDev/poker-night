@@ -13,9 +13,12 @@ export function getMyGroups(): MyGroup[] {
 
 const save = (groups: MyGroup[]) => localStorage.setItem(KEY, JSON.stringify(groups))
 
+// Adds the group, or refreshes its stored name (e.g. after a rename elsewhere).
 export function addMyGroup(group: MyGroup) {
   const groups = getMyGroups()
-  if (!groups.some((g) => g.id === group.id)) save([...groups, group])
+  const known = groups.find((g) => g.id === group.id)
+  if (!known) save([...groups, group])
+  else if (known.name !== group.name) save(groups.map((g) => (g.id === group.id ? group : g)))
 }
 
 export function removeMyGroup(id: string) {

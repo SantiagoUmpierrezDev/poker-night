@@ -2,12 +2,14 @@ import { useEffect, useState, type SubmitEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError, errorMessage } from '../api/client'
-import { useCreatePlayer, useGroup, useGroupSessions, usePlayers } from '../api/queries'
+import { useCreatePlayer, useGroup, useGroupSessions, usePlayers, useRenameGroup } from '../api/queries'
 import { BackLink } from '../components/BackLink'
 import { Header } from '../components/Header'
 import { Leaderboard } from '../components/Leaderboard'
+import { useToast } from '../components/toastContext'
 import { formatMoney } from '../lib/money'
 import { addMyGroup, removeMyGroup } from '../lib/myGroups'
+import { shareOrCopy } from '../lib/share'
 
 export function Group() {
   const { groupId = '' } = useParams()
@@ -19,6 +21,9 @@ export function Group() {
   const sessions = useGroupSessions(groupId)
   const createPlayer = useCreatePlayer(groupId)
   const [playerName, setPlayerName] = useState('')
+  const rename = useRenameGroup(groupId)
+  const toast = useToast()
+  const [draft, setDraft] = useState<string | null>(null)
 
   useEffect(() => {
     if (group.data) addMyGroup({ id: group.data.id, name: group.data.name })
@@ -54,10 +59,57 @@ export function Group() {
     createPlayer.mutate({ displayName: playerName.trim() }, { onSuccess: () => setPlayerName('') })
   }
 
+  const stopRenaming = () => { setDraft(null); rename.reset() }
+  const saveName = (e: SubmitEvent) => {
+    e.preventDefault()
+    const name = draft?.trim() ?? ''
+    if (name === '') return
+    if (name === g.name) return stopRenaming()
+    rename.mutate(name, { onSuccess: stopRenaming })
+  }
+  const url = `${location.origin}/groups/${g.id}`
+  const share = () =>
+    void shareOrCopy({ title: g.name, text: t('group.shareText', { name: g.name }), url }, () => toast(t('live.linkCopied')), () => toast(t('live.copyFailed', { url })))
+
   return (
     <>
-      <Header title={g.name} back={<BackLink to="/" />} tools />
-      <p className="muted">{t('group.defaults', { buyIn: formatMoney(g.defaultBuyIn, g.defaultCurrency, lang), refills })}</p>
+      <Header
+        title={g.name}
+        back={<BackLink to="/" />}
+        tools
+        end={
+          <button type="button" className="btn icon" aria-label={t('group.share')} onClick={share}>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" />
+            </svg>
+          </button>
+        }
+      />
+      {draft === null ? (
+        <div className="row">
+          <p className="muted grow">{t('group.defaults', { buyIn: formatMoney(g.defaultBuyIn, g.defaultCurrency, lang), refills })}</p>
+          <button type="button" className="btn icon sm ghost" aria-label={t('group.rename')} onClick={() => setDraft(g.name)}>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" />
+            </svg>
+          </button>
+        </div>
+      ) : (
+        <form className="row" onSubmit={saveName}>
+          <input
+            className="input grow"
+            aria-label={t('group.renameLabel')}
+            value={draft}
+            maxLength={50}
+            autoFocus
+            onChange={(e) => { setDraft(e.target.value); rename.reset() }}
+            onKeyDown={(e) => { if (e.key === 'Escape') stopRenaming() }}
+          />
+          <button type="submit" className="btn primary" disabled={rename.isPending || draft.trim() === ''}>{t('group.save')}</button>
+          <button type="button" className="btn" onClick={stopRenaming}>{t('common.cancel')}</button>
+        </form>
+      )}
+      {rename.error && <p className="error" role="alert">{errorMessage(rename.error, t, 'renameGroup')}</p>}
 
       {openSession && (
         <Link to={`/sessions/${openSession.id}`} className="card accent">

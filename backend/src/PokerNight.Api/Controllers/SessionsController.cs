@@ -27,6 +27,10 @@ public class SessionsController(SessionService service) : ControllerBase
     public async Task<ActionResult<SessionResponse>> AddPlayer(Guid id, AddSessionPlayerRequest request)
         => Ok(await service.AddPlayerAsync(id, request.PlayerId!.Value));
 
+    [HttpDelete("{id:guid}/players/{playerId:guid}")]
+    public async Task<ActionResult<SessionResponse>> RemovePlayer(Guid id, Guid playerId)
+        => Ok(await service.RemovePlayerAsync(id, playerId));
+
     [HttpPost("{id:guid}/players/{playerId:guid}/refills")]
     public async Task<ActionResult<SessionResponse>> AddRefill(Guid id, Guid playerId)
         => Ok(await service.AddRefillAsync(id, playerId));

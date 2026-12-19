@@ -90,3 +90,39 @@ it('deleting a game asks for confirmation, then returns to the group', async () 
   expect(fetchMock).toHaveBeenCalledWith('/api/sessions/s1', expect.objectContaining({ method: 'DELETE' }))
   confirm.mockRestore()
 })
+
+it('removes a player added by mistake after confirming, and the pot goes back', async () => {
+  const zoe = player('p3', 'Zoe')
+  const three = session([ana, nico, zoe])
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  const fetchMock = stubApi({
+    'GET /sessions/s1': () => three,
+    'GET /groups/g1': () => ({ id: 'g1', name: 'Friday' }),
+    'DELETE /sessions/s1/players/p3': () => open,
+  })
+  renderLive()
+
+  expect(await screen.findByTestId('bank-total')).toHaveTextContent('$400')
+  // Nico has a refill: no remove button.
+  expect(screen.queryByRole('button', { name: 'Remove Nico from the game' })).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Remove Zoe from the game' }))
+
+  expect(await screen.findByText('$300', { selector: '[data-testid="bank-total"]' })).toBeInTheDocument()
+  expect(screen.queryByText('Zoe')).not.toBeInTheDocument()
+  expect(fetchMock).toHaveBeenCalledWith('/api/sessions/s1/players/p3', expect.objectContaining({ method: 'DELETE' }))
+})
+
+it('does nothing when the remove confirm is declined', async () => {
+  vi.spyOn(window, 'confirm').mockReturnValue(false)
+  const fetchMock = stubApi({ 'GET /sessions/s1': () => session([ana, player('p3', 'Zoe'), player('p4', 'Leo')]), 'GET /groups/g1': () => ({ id: 'g1', name: 'Friday' }) })
+  renderLive()
+  await userEvent.click(await screen.findByRole('button', { name: 'Remove Zoe from the game' }))
+  expect(fetchMock.mock.calls.some(([, i]) => i?.method === 'DELETE')).toBe(false)
+})
+
+it('does not offer removal when only two players are in the game', async () => {
+  stubApi({ 'GET /sessions/s1': () => session([ana, player('p3', 'Zoe')]), 'GET /groups/g1': () => ({ id: 'g1', name: 'Friday' }) })
+  renderLive()
+  expect(await screen.findByText('Zoe')).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /^Remove .* from the game$/ })).not.toBeInTheDocument()
+})

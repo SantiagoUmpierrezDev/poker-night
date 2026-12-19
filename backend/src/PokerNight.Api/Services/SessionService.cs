@@ -100,6 +100,28 @@ public class SessionService(PokerNightDbContext db)
         return SessionResponse.FromEntity(session);
     }
 
+    // For a mistaken late join: only a player with just the initial buy-in and no cash-out, never below 2 players.
+    public async Task<SessionResponse> RemovePlayerAsync(Guid sessionId, Guid playerId)
+    {
+        var session = await LoadSessionAsync(sessionId);
+        EnsureOpen(session);
+
+        var sessionPlayer = session.SessionPlayer.SingleOrDefault(sp => sp.PlayerId == playerId)
+            ?? throw new NotFoundException($"Player {playerId} is not in this session");
+
+        if (sessionPlayer.BuyIns.Any(b => b.Kind != BuyInKind.Initial) || sessionPlayer.CashOutAmount is not null)
+            throw new ConflictException("Can't remove a player who already has refills or a cash-out");
+        if (session.SessionPlayer.Count <= 2)
+            throw new ConflictException("A game needs at least 2 players");
+
+        session.SessionPlayer.Remove(sessionPlayer);
+        db.SessionPlayers.Remove(sessionPlayer); // BuyIns (incl. voided) go via FK cascade
+        session.UpdatedAt = Clock.UtcNow;
+        await SaveSessionChangesAsync();
+
+        return SessionResponse.FromEntity(session);
+    }
+
     public async Task<SessionResponse> AddRefillAsync(Guid sessionId, Guid playerId)
     {
         var session = await LoadSessionAsync(sessionId);

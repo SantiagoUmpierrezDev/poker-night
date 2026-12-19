@@ -31,6 +31,14 @@ export const useSession = (id: string) =>
 export const useCreateGroup = () =>
   useMutation({ mutationFn: (req: CreateGroupRequest) => send<GroupResponse>('POST', '/groups', req) })
 
+export function useRenameGroup(id: string) {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (name: string) => send<GroupResponse>('PATCH', `/groups/${id}`, { name }),
+    onSuccess: (group) => qc.setQueryData(['group', id], group),
+  })
+}
+
 export function useCreatePlayer(groupId: string) {
   const qc = useQueryClient()
   return useMutation({
@@ -79,6 +87,9 @@ export const useVoidBuyIn = (id: string) =>
 
 export const useLateJoin = (id: string) =>
   useSessionMutation(id, 'lateJoin', (playerId: string) => send<SessionResponse>('POST', `${sessionUrl(id)}/players`, { playerId }))
+
+export const useRemovePlayer = (id: string) =>
+  useSessionMutation(id, 'removePlayer', (playerId: string) => send<SessionResponse>('DELETE', `${sessionUrl(id)}/players/${playerId}`))
 
 // Saves every cash-out, then settles in one go.
 export const useSettle = (id: string) =>

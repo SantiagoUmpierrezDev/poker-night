@@ -35,6 +35,15 @@ public class GroupService(PokerNightDbContext db)
             : GroupResponse.FromEntity(group);
     }
 
+    public async Task<GroupResponse> RenameGroupAsync(Guid id, string name)
+    {
+        var group = await db.Groups.FindAsync(id)
+            ?? throw new NotFoundException($"Group {id} not found");
+        group.Name = name.Trim();
+        await db.SaveChangesAsync();
+        return GroupResponse.FromEntity(group);
+    }
+
     public async Task<IReadOnlyList<CurrencyStatsResponse>> GetStatsAsync(Guid groupId)
     {
         if (!await db.Groups.AnyAsync(g => g.Id == groupId))

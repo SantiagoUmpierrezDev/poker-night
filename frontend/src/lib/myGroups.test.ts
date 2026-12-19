@@ -11,6 +11,8 @@ describe('myGroups', () => {
     addMyGroup({ id: '1', name: 'A' })
     addMyGroup({ id: '2', name: 'B' })
     expect(getMyGroups().map((g) => g.id)).toEqual(['1', '2'])
+    addMyGroup({ id: '1', name: 'A2' })
+    expect(getMyGroups()[0]).toEqual({ id: '1', name: 'A2' })
     removeMyGroup('1')
     expect(getMyGroups()).toEqual([{ id: '2', name: 'B' }])
   })

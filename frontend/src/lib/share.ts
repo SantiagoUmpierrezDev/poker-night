@@ -9,7 +9,7 @@ export async function shareOrCopy(data: { title?: string; text?: string; url?: s
     return
   }
   try {
-    await navigator.clipboard.writeText(data.text ?? data.url ?? '')
+    await navigator.clipboard.writeText([data.text, data.url].filter(Boolean).join(' '))
     onCopied()
   } catch {
     onFailed()

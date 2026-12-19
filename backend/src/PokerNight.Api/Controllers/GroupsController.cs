@@ -23,6 +23,10 @@ public class GroupsController(GroupService service) : ControllerBase
         return Ok(await service.GetGroupAsync(id));
     }
 
+    [HttpPatch("{id:guid}")]
+    public async Task<ActionResult<GroupResponse>> RenameGroup(Guid id, RenameGroupRequest request)
+        => Ok(await service.RenameGroupAsync(id, request.Name));
+
     [HttpGet("{id:guid}/stats")]
     public async Task<ActionResult<IReadOnlyList<CurrencyStatsResponse>>> GetStats(Guid id)
         => Ok(await service.GetStatsAsync(id));

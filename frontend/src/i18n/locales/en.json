@@ -61,6 +61,14 @@
     "delete": {
       "404": "This game no longer exists.",
       "409": "Only a game in progress can be deleted. Reopen it first."
+    },
+    "renameGroup": {
+      "400": "Enter a name of up to 50 characters.",
+      "404": "This group doesn't exist anymore."
+    },
+    "removePlayer": {
+      "404": "That player is no longer in the game.",
+      "409": "Can't remove this player: they already have refills or a cash-out, the game needs at least 2 players, or it changed."
     }
   },
   "home": {
@@ -95,7 +103,12 @@
     "history": "History",
     "noHistory": "No games yet.",
     "players_one": "{{count}} player",
-    "players_other": "{{count}} players"
+    "players_other": "{{count}} players",
+    "share": "Share group",
+    "shareText": "Join the group {{name}} on Poker Night",
+    "rename": "Rename group",
+    "renameLabel": "Group name",
+    "save": "Save"
   },
   "stats": {
     "title": "Leaderboard",
@@ -154,7 +167,9 @@
     "endGame": "End game & cash out",
     "refillsUsed_one": "{{used}} of {{count}} refill used",
     "refillsUsed_other": "{{used}} of {{count}} refills used",
-    "buyInAmount": "Buy-in {{amount}}"
+    "buyInAmount": "Buy-in {{amount}}",
+    "removePlayer": "Remove {{name}} from the game",
+    "removePlayerConfirm": "Remove {{name}} from this game? Their buy-in will be taken out of the bank."
   },
   "cashOut": {
     "title": "Cash out",

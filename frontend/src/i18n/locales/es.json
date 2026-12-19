@@ -61,6 +61,14 @@
     "delete": {
       "404": "Esta partida ya no existe.",
       "409": "Solo se puede borrar una partida en curso. Reabrila primero."
+    },
+    "renameGroup": {
+      "400": "Ingresá un nombre de hasta 50 caracteres.",
+      "404": "Este grupo ya no existe."
+    },
+    "removePlayer": {
+      "404": "Ese jugador ya no está en la partida.",
+      "409": "No se puede sacar a este jugador: ya tiene recargas o cobro, la partida necesita al menos 2 jugadores, o cambió."
     }
   },
   "home": {
@@ -95,7 +103,12 @@
     "history": "Historial",
     "noHistory": "Todavía no hay partidas.",
     "players_one": "{{count}} jugador",
-    "players_other": "{{count}} jugadores"
+    "players_other": "{{count}} jugadores",
+    "share": "Compartir grupo",
+    "shareText": "Sumate al grupo {{name}} en Poker Night",
+    "rename": "Renombrar grupo",
+    "renameLabel": "Nombre del grupo",
+    "save": "Guardar"
   },
   "stats": {
     "title": "Tabla",
@@ -154,7 +167,9 @@
     "endGame": "Terminar y cobrar",
     "refillsUsed_one": "{{used}} de {{count}} recarga usada",
     "refillsUsed_other": "{{used}} de {{count}} recargas usadas",
-    "buyInAmount": "Entrada {{amount}}"
+    "buyInAmount": "Entrada {{amount}}",
+    "removePlayer": "Sacar a {{name}} de la partida",
+    "removePlayerConfirm": "¿Sacar a {{name}} de esta partida? Su entrada se descuenta de la mesa."
   },
   "cashOut": {
     "title": "Cobrar",

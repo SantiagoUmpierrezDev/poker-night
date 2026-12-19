@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router'
-import { useDeleteSession, useLateJoin, useRefill, useVoidBuyIn } from '../api/queries'
+import { useDeleteSession, useLateJoin, useRefill, useRemovePlayer, useVoidBuyIn } from '../api/queries'
 import type { SessionResponse } from '../api/types'
 import { BackLink } from '../components/BackLink'
 import { Header } from '../components/Header'
@@ -32,6 +32,7 @@ export function LiveGame({ session }: { session: SessionResponse }) {
   const refill = useRefill(session.id)
   const voidBuyIn = useVoidBuyIn(session.id)
   const lateJoin = useLateJoin(session.id)
+  const removePlayer = useRemovePlayer(session.id)
   const del = useDeleteSession(session.id, session.groupId)
   const navigate = useNavigate()
   const [adding, setAdding] = useState(false)
@@ -79,11 +80,24 @@ export function LiveGame({ session }: { session: SessionResponse }) {
           const left = max === null ? null : max - p.refillCount
           const warn = left === 1
           const maxed = left !== null && left <= 0
+          // Mirrors the API rule: only the initial buy-in, no cash-out, and the game keeps at least 2 players.
+          const removable = p.refillCount === 0 && p.cashOutAmount === null && session.players.length > 2
           return (
             <li key={p.playerId} className={warn ? 'warn' : undefined}>
               <div className="grow">
                 <div className="row">
                   <span className="player-name">{p.displayName}</span>
+                  {removable && (
+                    <button
+                      type="button"
+                      className="btn icon sm ghost"
+                      aria-label={t('live.removePlayer', { name: p.displayName })}
+                      disabled={removePlayer.isPending}
+                      onClick={() => { if (window.confirm(t('live.removePlayerConfirm', { name: p.displayName }))) removePlayer.mutate(p.playerId) }}
+                    >
+                      ×
+                    </button>
+                  )}
                   {warn && <span className="badge-inline">{t('live.oneLeft')}</span>}
                   {maxed && <span className="badge-inline">{t('live.maxReached')}</span>}
                 </div>
