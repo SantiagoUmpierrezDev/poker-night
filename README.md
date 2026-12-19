@@ -6,7 +6,7 @@ A mobile-first web app for running home poker cash games with friends.
 
 During the night the host records buy-ins and refills. At the end they enter how much money each player leaves with, and the app works out **who pays whom with as few transfers as possible**. If what players leave with doesn't match what went in, the app flags it: the host can recount or settle anyway, splitting the difference evenly.
 
-> Status: backend and frontend cover a full night: groups, players, live game, cash-out and settling up. Not deployed yet.
+> Status: live at [poker-night-flame.vercel.app](https://poker-night-flame.vercel.app), deployed from `main` on Vercel + Neon. It covers a full night (groups, players, live game, refills, cash-out and settling up), plus a group leaderboard, a shareable receipt image, renaming and sharing groups, dark mode and English/Spanish.
 
 ## Stack
 
